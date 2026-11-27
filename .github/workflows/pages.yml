@@ -22,6 +22,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -34,6 +35,25 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs
+          name: github-pages-${{ github.run_attempt }}
+      - name: Wait for the deployment artifact to be readable
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const name = `github-pages-${process.env.GITHUB_RUN_ATTEMPT}`;
+            for (let attempt = 0; attempt < 10; attempt++) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                ...context.repo, run_id: context.runId, name
+              });
+              const matches = data.artifacts.filter(artifact => artifact.name === name && !artifact.expired);
+              if (matches.length === 1) return;
+              if (matches.length > 1) throw new Error(`Duplicate deployment artifact: ${name}`);
+              core.info(`Waiting for ${name} to become readable (${attempt + 1}/10)`);
+              await new Promise(resolve => setTimeout(resolve, 3000));
+            }
+            throw new Error(`Deployment artifact did not become readable: ${name}`);
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
