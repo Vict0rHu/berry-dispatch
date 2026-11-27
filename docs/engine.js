@@ -1,20 +1,22 @@
 import {t} from './i18n.js';
-import {FRUITS,FRUIT_COST,MODELS,TOOLS,ORDERS,defaultConfig,makeOrders,interpretOrder,evaluateDelivery,inputFee,basketText} from './catalog.js';
+import {FRUITS,FRUIT_COST,GIFT_FEE,PENALTIES,EXTRA_FRUIT,MODELS,TOOLS,ORDERS,defaultConfig,makeOrders,interpretOrder,evaluateDelivery,inputFee,basketText} from './catalog.js';
 export const money=cents=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
 export function createGame(configuration=defaultConfig(),onEvent=()=>{},options={}){
  const config=structuredClone(configuration),orders=makeOrders(config.seed,config.scenario);
- const s={time:0,duration:180,stock:{strawberry:6,mango:6,banana:6},lastShipment:{strawberry:6,mango:6,banana:6},nextRestock:28,nextArrival:14,arrivals:0,queue:[],customers:[],activeId:null,plan:null,lastPlan:null,phase:'idle',basket:{strawberry:0,mango:0,banana:0},wrap:null,pending:null,known:null,checked:false,asked:false,repeated:false,distracted:false,toolConfused:false,failures:0,completed:0,wrong:0,missed:0,extras:0,calls:0,decisions:0,replans:0,skillSteps:0,revenue:0,cost:0,modelCost:0,inputCost:0,toolCost:0,materialCost:0,logs:[],receipts:[],ended:false,blocked:false,blockedReason:null,reason:'',lastResult:null,observation:null};
+ const s={time:0,duration:180,stock:{strawberry:6,mango:6,banana:6},lastShipment:{strawberry:6,mango:6,banana:6},nextRestock:28,nextArrival:14,arrivals:0,queue:[],customers:[],activeId:null,plan:null,lastPlan:null,phase:'idle',basket:{strawberry:0,mango:0,banana:0},wrap:null,pending:null,known:null,checked:false,asked:false,repeated:false,distracted:false,toolConfused:false,failures:0,completed:0,wrong:0,missed:0,extras:0,calls:0,decisions:0,replans:0,skillSteps:0,revenue:0,cost:0,modelCost:0,inputCost:0,toolCost:0,materialCost:0,penaltyCost:0,logs:[],receipts:[],ended:false,blocked:false,blockedReason:null,reason:'',lastResult:null,observation:null};
  let accumulator=0;
  const emit=(type,data={})=>onEvent({type,time:s.time,...data});
  function log(key,params={},fee=0,kind='info'){const entry={time:s.time,key,params,fee,kind};s.logs.push(entry);if(['event.stock','event.oldstock','event.sales','event.weather','event.music','event.clarified','event.waited','event.stockout','event.picked','event.packed'].includes(key))s.observation=entry;if(s.logs.length>180)s.logs.shift();emit('log',entry)}
  function spend(fee,category){if(s.cost+fee>10000+s.revenue){finish('budget');return false}s.cost+=fee;s[category]+=fee;return true}
+ // Consequences are charged once when the customer leaves, even if cash is low.
+ function penalty(id,missed=false){const fee=PENALTIES[missed?'missed':'wrong'];s.cost+=fee;s.penaltyCost+=fee;log(missed?'event.missedPenalty':'event.wrongPenalty',{id},fee,'error');return fee}
  function active(){return s.customers.find(c=>c.id===s.activeId)}
  function addCustomer(initial=false){
   const spec=options.order||orders[s.arrivals%orders.length];
   const id=++s.arrivals,full=s.queue.length>=4;
   const customer={id,template:spec.id,order:structuredClone(spec),status:full?'leaving':'queuing',mood:full?'sad':'neutral',x:initial?635:1050,y:initial?500:590,arrived:s.time,leaveAt:full?s.time:null,deadline:s.time+110};
   s.customers.push(customer);
-  if(full){s.missed++;log('event.full',{id},0,'error')}else{s.queue.push(id);if(!initial)log('event.arrived',{id})}
+  if(full){s.missed++;log('event.full',{id},0,'error');penalty(id,true)}else{s.queue.push(id);if(!initial)log('event.arrived',{id})}
  }
  addCustomer(true);
  function finish(reason='early'){if(s.ended)return;s.ended=true;s.pending=null;s.reason=reason;emit('finish',{reason})}
@@ -23,10 +25,11 @@ export function createGame(configuration=defaultConfig(),onEvent=()=>{},options=
   const paid=customer.order.wrap==='gift'?2800:2000;
   if(ok){s.revenue+=paid;s.completed++;if(reason==='extras')s.extras++;log('event.paid',{id:customer.id,amount:money(paid),reason:tResult(reason)},0,'success')}
   else {if(reason==='patience')s.missed++;else s.wrong++;log('event.rejected',{id:customer.id,reason:tResult(reason)},0,'error')}
+  const charged=ok?0:penalty(customer.id,reason==='patience');
   customer.status='leaving';customer.mood=ok?'happy':'angry';customer.leaveAt=s.time;
-  s.receipts.push({id:customer.id,template:customer.template,ok,reason,paid:ok?paid:0,items:{...s.basket},wrap:s.wrap,time:s.time});
+  s.receipts.push({id:customer.id,template:customer.template,ok,reason,paid:ok?paid:0,penalty:charged,items:{...s.basket},wrap:s.wrap,time:s.time});
   s.queue=s.queue.filter(id=>id!==customer.id);s.activeId=null;s.lastPlan=s.plan;s.plan=null;s.pending=null;s.phase='idle';s.basket={strawberry:0,mango:0,banana:0};s.wrap=null;
-  s.lastResult={ok,reason,time:s.time,income:ok?paid:0};emit('customer_left',{id:customer.id,ok,reason,income:ok?paid:0});
+  s.lastResult={ok,reason,time:s.time,income:ok?paid:0,penalty:charged};emit('customer_left',{id:customer.id,ok,reason,income:ok?paid:0});
  }
  function tResult(reason){return {key:'result.'+reason}}
  function block(tool){s.blocked=true;s.blockedReason=tool;log('event.permission',{tool},0,'error');emit('blocked',{tool})}
@@ -86,7 +89,7 @@ export function createGame(configuration=defaultConfig(),onEvent=()=>{},options=
   if(!config.tools[tool]){block(tool);return false}
   if(tool==='pack'&&s.phase!=='carrying'||tool==='deliver'&&s.phase!=='packed'){log('event.precondition',{tool},0,'error');s.failures++;return false}
   let fee=TOOLS[tool].fee;
-  if(tool==='pack'&&s.plan.wrap==='gift')fee=180;
+  if(tool==='pack'&&s.plan.wrap==='gift')fee=GIFT_FEE;
   if(!spend(fee,'toolCost'))return false;
   const duration=tool==='wait'?Math.max(.2,s.nextRestock-s.time+.15):TOOLS[tool].duration;
   s.calls++;log('event.tool',{tool,scripted},fee,scripted?'skill':'tool');
@@ -103,7 +106,7 @@ export function createGame(configuration=defaultConfig(),onEvent=()=>{},options=
    // This authored clarification is a tool result, not access to a private answer key.
    const order=active().order,extra=config.prompts.includes('generous'),pretty=config.prompts.includes('pretty');
    s.plan.items={...order.want};s.plan.wrap=pretty?'gift':order.wrap;
-   if(extra)s.plan.items[FRUITS.find(k=>order.want[k]>0)]++;
+   if(extra)s.plan.items[FRUITS.find(k=>order.want[k]>0)]+=EXTRA_FRUIT;
    s.plan.issues=s.plan.issues.filter(k=>['extra','upgrade'].includes(k));s.plan.verified=true;s.asked=true;
    log('event.clarified',{items:{...s.plan.items},wrap:s.plan.wrap},0,'success');
   }
@@ -128,13 +131,14 @@ export function createGame(configuration=defaultConfig(),onEvent=()=>{},options=
  }
  function step(){
   if(s.ended||s.blocked)return;
+  if(s.cost>10000+s.revenue){finish('budget');return}
   s.time=Math.min(s.duration,Math.round((s.time+.05)*1e6)/1e6);
   while(s.time>=s.nextRestock){for(const k of FRUITS)s.stock[k]=Math.min(18,s.stock[k]+6);s.lastShipment={strawberry:6,mango:6,banana:6};s.nextRestock+=28;log('event.restock');emit('restock')}
   if(!options.demo&&s.time>=s.nextArrival){addCustomer();s.nextArrival+=17}
   for(const c of s.customers){
    const index=s.queue.indexOf(c.id),target=c.status==='leaving'?{x:1070,y:580}:{x:635+Math.max(0,index)*68,y:500+Math.max(0,index)*20};
    const dx=target.x-c.x,dy=target.y-c.y,d=Math.hypot(dx,dy),n=Math.min(d,c.status==='leaving'&&c.mood==='angry'?9:6);if(d){c.x+=dx/d*n;c.y+=dy/d*n}
-   if(index>0&&s.time>=c.deadline){s.queue.splice(index,1);c.status='leaving';c.mood='angry';c.leaveAt=s.time;s.missed++;log('event.queueLeft',{id:c.id},0,'error')}
+   if(index>0&&s.time>=c.deadline){s.queue.splice(index,1);c.status='leaving';c.mood='angry';c.leaveAt=s.time;s.missed++;log('event.queueLeft',{id:c.id},0,'error');penalty(c.id,true)}
   }
   s.customers=s.customers.filter(c=>c.status!=='leaving'||s.time-c.leaveAt<6);
   if(s.time>=s.duration){finish('time');return}
@@ -158,6 +162,14 @@ export function createDemo(kind,onEvent=()=>{}){
   if(kind==='wait'){game.s.time=24;game.s.stock={strawberry:0,mango:0,banana:0}}
  }
  return game;
+}
+export function compareModels(configuration,readingChallenge=false){
+ return Object.keys(MODELS).map(model=>{
+  const config=structuredClone(readingChallenge?{...defaultConfig(),seed:configuration.seed,prompts:['stockout']}:configuration);
+  config.model=model;
+  const game=createGame(config);game.advance(181);
+  return {model,config,state:game.s};
+ });
 }
 export function logMessage(log){
  const p={...log.params};

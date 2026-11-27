@@ -16,8 +16,8 @@ const entries={
   "zh-Hant": "進入水果店"
  },
  "home.playDesc": {
-  "en": "Three fruits, two kinds of wrapping, and a real customer queue. Run a three-minute shift.",
-  "zh-Hant": "三種水果、兩種包裝、真正排隊的客人，經營三分鐘。"
+  "en": "Three fruits, two kinds of wrapping, and a real customer queue. Wrong orders cost $8; losing a waiting customer costs $4. Run a three-minute shift.",
+  "zh-Hant": "三種水果、兩種包裝與實際顧客隊伍。錯單罰 $8，流失一位客人罰 $4；挑戰三分鐘營業。"
  },
  "home.learn": {
   "en": "Start with the basics",
@@ -232,8 +232,8 @@ const entries={
   "zh-Hant": "每次決策 {amount}＋輸入費"
  },
  "model.note": {
-  "en": "Mini needs reading cues; Mid filters small talk; Large handles all authored cues. All obey tool permissions. These are simulation rules, not size guarantees.",
-  "zh-Hant": "小模型需要閱讀提示；中模型會排除閒聊；大模型能處理本遊戲所有閱讀線索。都必須遵守工具權限；這是模擬規則，不是大小模型的能力保證。"
+  "en": "Authored abilities, not real AI rankings. All models need permitted tools and actual inventory.",
+  "zh-Hant": "能力為本遊戲設定，不是真實 AI 排行。所有模型都需要工具權限與實際庫存。"
  },
  "execution.heading": {
   "en": "2 · Who does the work?",
@@ -324,8 +324,8 @@ const entries={
   "zh-Hant": "別做多餘的事。"
  },
  "prompt.generous": {
-  "en": "Give a little extra.",
-  "zh-Hant": "多送一點，客人會開心。"
+  "en": "Give two extra fruit in every box.",
+  "zh-Hant": "每盒多送兩顆水果。"
  },
  "prompt.habit": {
   "en": "Do it the usual way.",
@@ -364,24 +364,24 @@ const entries={
   "zh-Hant": "小模型把閒聊提到的水果當成訂單。可補上聚焦指令或詢問客人。"
  },
  "issue.correction": {
-  "en": "An earlier request was used instead of the latest correction.",
-  "zh-Hant": "採用了較早的要求，未採用最後更正。"
+  "en": "An earlier request replaced the final correction. Mini needs “latest correction” or a clarification tool result.",
+  "zh-Hant": "採用了早先要求而非最後更正；小模型需「最後更正」或詢問工具的回傳結果。"
  },
  "issue.negation": {
-  "en": "A negated fruit was mistaken for the request.",
-  "zh-Hant": "把被否定的水果當成訂單。"
+  "en": "A negated fruit became the request. Mini and Mid need “latest correction” or a clarification tool result.",
+  "zh-Hant": "把否定的水果當成訂單；小／中模型需「最後更正」或詢問工具的回傳結果。"
  },
  "issue.habit": {
   "en": "“The usual way” replaced this order with the standard recipe.",
   "zh-Hant": "「照平常」讓這單被換成固定配方。"
  },
  "issue.extra": {
-  "en": "An extra fruit adds material cost; the customer still pays if requirements are met.",
-  "zh-Hant": "多送水果增加材料費；滿足需求仍會付款。"
+  "en": "Two extra fruit increase material cost and consume stock; the customer pays only the original price.",
+  "zh-Hant": "多送 2 顆水果增加材料費並消耗庫存；客人只付原價。"
  },
  "issue.upgrade": {
-  "en": "Gift wrapping adds cost; a customer asking for ordinary wrapping still pays.",
-  "zh-Hant": "升級精美包裝增加成本；原本要普通包裝的客人仍會付款。"
+  "en": "An ordinary order upgraded to gift wrapping costs $5.65 extra, with no extra payment.",
+  "zh-Hant": "普通訂單升級精美包裝多花 $5.65，收入不變。"
  },
  "issue.downgrade": {
   "en": "“Keep it cheap” removed required gift wrapping.",
@@ -484,12 +484,12 @@ const entries={
   "zh-Hant": "依計畫取貨，庫存不足會失敗；成功取貨才收水果成本。"
  },
  "desc.pack": {
-  "en": "Requires collected fruit. Ordinary $0.35; gift $1.80. Upgrades are accepted but add cost.",
-  "zh-Hant": "須先取得水果。普通 $0.35，精美 $1.80。升級會被接受，但成本較高。"
+  "en": "Requires collected fruit. Ordinary $0.35; gift $6.00. Upgrading an ordinary order costs $5.65 extra with no extra payment.",
+  "zh-Hant": "須先取得水果。普通 $0.35，精美 $6.00。普通訂單升級多花 $5.65，收入不變。"
  },
  "desc.deliver": {
-  "en": "Requires a packed box. Missing requested fruit or required gift wrap is rejected. Extras and upgrades are accepted at the original price.",
-  "zh-Hant": "須先包好。少給指定水果、未達必要包裝會被拒收；多送或升級仍按原價付款。"
+  "en": "Requires a packed box. Missing requested fruit or required gift wrapping: no payment and an $8 penalty; spent costs remain. Extras/upgrades are accepted at the original price.",
+  "zh-Hant": "須先包好。少指定水果或必要精美包裝：不付款、罰 $8，已支出成本不退；多送或升級仍付原價。"
  },
  "desc.wait": {
   "en": "Wait until the scheduled delivery, then inspect stock again. The clock keeps running. No repeated calls while waiting.",
@@ -548,8 +548,8 @@ const entries={
   "zh-Hant": "水果材料"
  },
  "economy": {
-  "en": "Fruit costs: strawberry $0.50, mango $0.80, banana $0.30 each. Ordinary orders pay $20; gift orders $28. Extra fruit or upgraded wrapping never increases the customer’s payment. Wages and rent are omitted. Prices are game rules.",
-  "zh-Hant": "水果單價：草莓 $0.50、芒果 $0.80、香蕉 $0.30。普通訂單 $20，精美訂單 $28。多送或升級不會增加收入。未計工資、租金；價格均為遊戲規則。"
+  "en": "Fruit: strawberry $2.00, mango $3.20, banana $1.20 each. Wrapping: ordinary $0.35 / gift $6.00. Ordinary orders pay $20; gift orders $28. Extras and upgrades never increase payment. Wrong delivery adds an $8 penalty; each lost customer adds $4. Spent costs are not refunded. Starting cash allowance: $100 plus earned revenue. Wages/rent omitted. These are game rules.",
+  "zh-Hant": "水果單價：草莓 $2.00、芒果 $3.20、香蕉 $1.20；包裝普通 $0.35／精美 $6.00。普通訂單付 $20，精美訂單付 $28；多送或升級不加價。錯單另罰 $8，每位流失客人罰 $4；已付成本不退。可用資金為起始 $100 加已收收入；未計工資租金，均為遊戲規則。"
  },
  "world.stock": {
   "en": "FRUIT PANTRY",
@@ -1084,8 +1084,8 @@ const entries={
   "zh-Hant": "完成訂單，還要看效率。"
  },
  "lesson.5.text": {
-  "en": "Watch a customer accept extra fruit and upgraded wrapping at the original price. They still pay; you spent more. Compare total cost and results on the same scenario.",
-  "zh-Hant": "看客人接受多送水果與升級包裝，仍按原價付款。你有收入，但多花成本。應以相同情境比較總成本與結果。"
+  "en": "Watch a customer accept extra fruit and gift wrapping at the original price. Materials and wrapping now cost much more. Wrong orders also lose payment and incur an $8 penalty. Compare results and the complete bill.",
+  "zh-Hant": "看看客人以原價接受贈送水果與精美包裝。材料與包裝會花更多錢；錯單還會失去收入並罰 $8。請比較成果與完整帳單。"
  },
  "lesson.5.q": {
   "en": "A regular-box customer gets enough fruit and gift wrapping. What happens here?",
@@ -1214,6 +1214,126 @@ const entries={
  "term.cost.limit": {
   "en": "Input units are not real tokens. Model prices are invented, and wages and rent are omitted. Compare results and total costs.",
   "zh-Hant": "輸入單位不是真實 token。模型價格為虛構，未計工資與租金；應比較成果與總成本。"
+ },
+ "model.tag.mini": {
+  "en": "Fast · needs guidance",
+  "zh-Hant": "快・需要明確指令"
+ },
+ "model.tag.mid": {
+  "en": "Filters & corrects",
+  "zh-Hant": "能排除閒聊與更正"
+ },
+ "model.tag.large": {
+  "en": "Robust · expensive",
+  "zh-Hant": "理解完整・成本高"
+ },
+ "model.profile.mini": {
+  "en": "0.8s / decision. Without guidance, Mini confuses small talk, corrections and negation. “Actual request” fixes small talk; “latest correction” separately fixes changed or negated requests.",
+  "zh-Hant": "每次決策 0.8 秒。缺少指令時會誤讀閒聊、更正與否定；「真正訂單」修正閒聊，「最後更正」另外處理更正與否定。"
+ },
+ "model.profile.mid": {
+  "en": "1.2s / decision. Mid filters small talk and follows clear corrections on its own. Negation still needs “latest correction” or customer clarification. Vague habit/budget instructions can still override requirements.",
+  "zh-Hant": "每次決策 1.2 秒。自行排除閒聊、採用明確更正；否定句仍須「最後更正」或詢問客人。「照平常／省錢」仍可能蓋過訂單需求。"
+ },
+ "model.profile.large": {
+  "en": "1.7s / decision. Large handles all authored reading cues and protects requests against vague habit/budget instructions. Each decision costs 7× Mini. Extra fruit and fancy boxes still waste money; a Skill saves repeated decisions.",
+  "zh-Hant": "每次決策 1.7 秒。能處理所有既定閱讀線索，避免「照平常／省錢」破壞訂單。每次決策費是小模型的 7 倍；贈送與漂亮包裝仍會浪費錢，Skill 可節省重複決策。"
+ },
+ "penalty.note": {
+  "en": "Wrong delivery: $0 payment + $8 penalty; wasted fruit and calls are not refunded. Each customer lost to waiting or a full queue costs $4.",
+  "zh-Hant": "錯單：不付款，另罰 $8；水果與呼叫成本不退。等太久或隊伍已滿而流失的客人，每位另罰 $4。"
+ },
+ "penalty.amount": {
+  "en": "Penalty −{amount}",
+  "zh-Hant": "罰款 −{amount}"
+ },
+ "penaltyCost": {
+  "en": "Wrong-order & lost-customer penalties",
+  "zh-Hant": "錯單與客人流失罰款"
+ },
+ "event.wrongPenalty": {
+  "en": "Customer #{id}: wrong-delivery penalty; no payment and no cost refund.",
+  "zh-Hant": "客人 #{id}：錯單罰款；不付款，已支出成本不退。"
+ },
+ "event.missedPenalty": {
+  "en": "Customer #{id}: lost-customer penalty.",
+  "zh-Hant": "客人 #{id}：客人流失罰款。"
+ },
+ "risk.generous": {
+  "en": "Extra gift: +2 fruit in every box, costing $2.40–6.40 extra. Payment stays the same; stock runs out sooner.",
+  "zh-Hant": "贈送：每盒多 2 顆水果，額外花 $2.40–6.40；付款不變，庫存更快耗盡。"
+ },
+ "risk.pretty": {
+  "en": "Fancy boxes: upgrading an ordinary order adds $5.65 with no extra payment.",
+  "zh-Hant": "漂亮包裝：普通訂單升級精美包裝多花 $5.65，收入不變。"
+ },
+ "risk.repeat": {
+  "en": "Double checks repeat a stock tool and a paid model decision on every checked order, even with this Skill.",
+  "zh-Hant": "重複確認會在每個已查庫存的訂單再查一次、再付一次模型決策費；本遊戲的 Skill 也不省這一步。"
+ },
+ "risk.habit": {
+  "en": "“Usual way” overrides varying orders on this model. Wrong fruit or wrapping loses payment and incurs $8.",
+  "zh-Hant": "此模型會因「照平常」覆蓋變動訂單；水果或包裝不符會失去收入並罰 $8。"
+ },
+ "risk.budget": {
+  "en": "“Keep it cheap” may remove required gift wrapping on this model. Rejection loses payment and incurs $8.",
+  "zh-Hant": "此模型會因「越省錢」省掉必要精美包裝；拒收會失去收入並罰 $8。"
+ },
+ "risk.fluff": {
+  "en": "Mini has no request-focused reading cue: fruit mentioned in small talk can become a wrong order.",
+  "zh-Hant": "小模型缺少聚焦訂單的線索，閒聊提到的水果可能變成錯單。"
+ },
+ "risk.correction": {
+  "en": "Mini needs “latest correction” or clarification for corrections and negation. “Actual request” alone does not fix them.",
+  "zh-Hant": "小模型需「最後更正」或詢問客人才能處理更正與否定；只有「真正訂單」仍不夠。"
+ },
+ "risk.negation": {
+  "en": "Mid still needs “latest correction” or clarification for negation.",
+  "zh-Hant": "中模型仍需「最後更正」或詢問客人才能處理否定句。"
+ },
+ "risk.skip": {
+  "en": "Speed/minimal instructions skip stock checks and override the stock-check instruction. Failed pickups still cost a tool call and time.",
+  "zh-Hant": "求快／省步驟會略過查庫存，蓋過查現貨的指令；取貨失敗仍花工具費與時間。"
+ },
+ "model.compare": {
+  "en": "Compare models",
+  "zh-Hant": "比較模型"
+ },
+ "model.compareText": {
+  "en": "These are actual deterministic runs, including tool calls, stock, waiting, failed orders and bills. Each row can be replayed on the shop map.",
+  "zh-Hant": "以下是實際確定性模擬，包含工具呼叫、庫存、等待、錯單與帳單；每列都能在地圖重播。"
+ },
+ "model.column": {
+  "en": "Model",
+  "zh-Hant": "模型"
+ },
+ "model.calls": {
+  "en": "Decisions",
+  "zh-Hant": "決策次數"
+ },
+ "model.run": {
+  "en": "Replay / outcome",
+  "zh-Hant": "重播／結束狀態"
+ },
+ "model.current": {
+  "en": "Your current setup",
+  "zh-Hant": "你目前的設定"
+ },
+ "model.currentText": {
+  "en": "Only the model changes. Prompt, tools, execution mode, scenario and seed stay identical. With good guidance, a cheaper model can win.",
+  "zh-Hant": "只換模型；指令、工具、執行方式、場景與種子完全相同。指令清楚時，便宜模型也能勝出。"
+ },
+ "model.challenge": {
+  "en": "Reading challenge: no reading guidance",
+  "zh-Hant": "閱讀挑戰：不提供閱讀指令"
+ },
+ "model.challengeText": {
+  "en": "Mixed orders, seed {seed}, Agent mode and core tools for all three models. Only the stockout instruction is provided, so missing reading guidance can be compared across a full shift. This is a separate test setup.",
+  "zh-Hant": "三個模型都使用混合訂單、種子 {seed}、Agent 與核心工具；只給缺貨指令，以完整營業比較缺少閱讀指令的結果。這組使用獨立的測試設定。"
+ },
+ "model.compareLesson": {
+  "en": "Mini needs specific guidance; Mid handles more cues; Large avoids these reading errors at a high price. Correctness, throughput and profit are different measures. Reusable Skills can make the expensive model practical.",
+  "zh-Hant": "小模型需具體指令；中模型能處理更多線索；大模型能避免這些閱讀錯誤，但代價高。正確率、處理量、淨利是不同指標；搭配 Skill 可降低大模型的執行成本。"
  }
 };
 Object.assign(entries,{"plan.previous": {"en": "Previous order’s plan", "zh-Hant": "上一單的計畫"}, "workshop": {"en": "✦ WORKSHOP", "zh-Hant": "✦ 工作坊"}, "world.accessible": {"en": "Fruit shop with working robot, supplier and real customer queue", "zh-Hant": "水果店：工作中的機器人、送貨員與實際排隊的顧客"}, "speed": {"en": "Playback speed", "zh-Hant": "播放速度"}});

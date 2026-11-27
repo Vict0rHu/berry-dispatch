@@ -15,6 +15,7 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .control-dock{position:sticky;bottom:12px;background:#fffdf4ed;padding:12px 14px;margin:15px -4px 0;border:1px solid #dce5d0;border-radius:13px;box-shadow:0 5px 18px #455b3820;z-index:4;backdrop-filter:blur(8px)}.plan-card .tool-result{font-size:11px;color:#678157}.plan-card #toolResult:empty{display:none}
+.model-grid{margin-top:12px}.model-card .model-tag{font-size:12px;min-height:38px;font-weight:650;color:var(--green)}.model-profile{font-size:14px;line-height:1.7;margin:12px 0}.economy-warning,.selection-impact{font-size:14px;line-height:1.7;background:#fff0e6;border:1px solid #e7bfaa;border-radius:9px;padding:12px;color:#87452f}.selection-impact{margin:12px 0}.selection-impact p+p{margin-top:9px}.profit-stat.loss{background:#fbe5e0;border-color:#d99889}.profit-stat.loss strong,.model-comparison .loss{color:#a13725}.model-comparison{min-width:580px;font-size:14px}.model-comparison small{display:block;font-size:12px}.result-grid{grid-template-columns:repeat(4,1fr)}@media(max-width:540px){.result-grid{grid-template-columns:repeat(2,1fr)}}
 
 .customer-bubble{position:absolute;z-index:2;width:300px;max-width:calc(100% - 24px);padding:12px 15px;background:#fffef5;border:1px solid #c6d5b4;border-radius:14px;box-shadow:0 4px 14px #465e3826;pointer-events:none}.customer-bubble::after{content:"";position:absolute;bottom:-7px;left:var(--tail-x,24px);width:12px;height:12px;background:#fffef5;border-right:1px solid #c6d5b4;border-bottom:1px solid #c6d5b4;transform:rotate(45deg)}.customer-bubble>span{display:block;font-size:10px;font-weight:700;letter-spacing:.7px;color:#7a8d66;margin-bottom:6px}.customer-bubble>p{font-size:13px;line-height:1.55;color:#344b40;overflow-wrap:anywhere}@media(max-width:540px){.customer-bubble{padding:10px 12px}.customer-bubble>p{font-size:12px}}
 
@@ -43,9 +44,9 @@
 <aside class="workbench"><div class="bench-heading"><span class="eyebrow" data-i18n="workshop">✦ WORKSHOP</span><h2 data-i18n="bench">Your AI workbench</h2></div><p id="assessmentBrief" class="tip-box" data-i18n="learn.setup" hidden></p>
 <div class="config-scroll">
 <section class="config-section"><div class="section-title"><h3 data-i18n="scenario">Shift scenario</h3><button id="labBtn" data-i18n="home.lab">Compare workflows</button></div><div class="scenario-grid"><label><select id="scenarioSelect" aria-label="Shift scenario"><option value="mixed" data-i18n="scenario.mixed">Chatty & changing orders</option><option value="routine" data-i18n="scenario.routine">Routine strawberry orders</option></select></label><label><span data-i18n="seed">Scenario seed</span><input id="seedInput" type="number" min="1" max="9999" value="7"></label></div><p class="small-note" data-i18n="seed.note"></p></section>
-<section class="config-section"><h3 data-i18n="model.heading">1 · Choose a model</h3><div id="modelChoices" class="model-grid"></div><p class="small-note" data-i18n="model.note"></p></section>
+<section class="config-section"><div class="section-title"><h3 data-i18n="model.heading">1 · Choose a model</h3><button id="modelCompare" data-i18n="model.compare">Compare models</button></div><div id="modelChoices" class="model-grid"></div><p id="modelProfile" class="model-profile"></p><p class="small-note" data-i18n="model.note"></p><p class="economy-warning" data-i18n="penalty.note"></p></section>
 <section class="config-section"><h3 data-i18n="execution.heading">2 · Who does the work?</h3><select id="executionSelect" aria-label="Execution mode"><option value="agent" data-i18n="execution.agent">Agent · decide each step</option><option value="hybrid" data-i18n="execution.hybrid">Agent + reusable Skill</option><option value="script" data-i18n="execution.script">Fixed recipe · no model</option></select><div id="skillExplanation"><p class="small-note" data-i18n="skill.desc"></p><button id="skillInfo" data-i18n="term.skill.name">Skill</button></div><div id="recipeSettings" hidden><p class="small-note" data-i18n="script.note"></p><div class="recipe-grid"><select id="recipeFruit" aria-label="Recipe fruit"><option value="strawberry" data-i18n="fruit.strawberry">Strawberry</option><option value="mango" data-i18n="fruit.mango">Mango</option><option value="banana" data-i18n="fruit.banana">Banana</option></select><select id="recipeQuantity" aria-label="Recipe quantity"><option>1</option><option selected>2</option><option>3</option></select><select id="recipeWrap" aria-label="Recipe wrapping"><option value="plain" data-i18n="wrap.plain">Ordinary box</option><option value="gift" data-i18n="wrap.gift">Gift wrapping</option></select></div></div></section>
-<section class="config-section" id="promptSection"><h3 data-i18n="prompt.heading">3 · Build your prompt</h3><p class="small-note" data-i18n="prompt.note"></p><div class="presets"><button data-preset="clear" data-i18n="preset.clear">Clear & lean</button><button data-preset="empty" data-i18n="preset.empty">Start vague</button><button data-preset="all" data-i18n="preset.all">Try all cards</button></div><div id="promptCards" class="prompt-cards"></div><p id="inputEstimate" class="input-estimate"></p><button id="rulesBtn" data-i18n="prompt.rules">Show the simulation rules</button></section>
+<section class="config-section" id="promptSection"><h3 data-i18n="prompt.heading">3 · Build your prompt</h3><p class="small-note" data-i18n="prompt.note"></p><div class="presets"><button data-preset="clear" data-i18n="preset.clear">Clear & lean</button><button data-preset="empty" data-i18n="preset.empty">Start vague</button><button data-preset="all" data-i18n="preset.all">Try all cards</button></div><div class="selection-impact" id="selectionImpact" role="status"></div><div id="promptCards" class="prompt-cards"></div><p id="inputEstimate" class="input-estimate"></p><button id="rulesBtn" data-i18n="prompt.rules">Show the simulation rules</button></section>
 <section class="config-section"><h3 data-i18n="tools.heading">4 · Give access to tools</h3><p class="small-note" data-i18n="tools.note"></p><div id="toolList"></div></section>
 </div><section class="activity-section"><div class="section-title"><h3 data-i18n="activity">Activity</h3><button id="ledgerBtn" data-i18n="ledger">Cost breakdown</button></div><div id="activityLog" class="activity-log" role="log" aria-live="off"></div></section>
 </aside>
@@ -71,8 +72,8 @@ const entries={
   "zh-Hant": "進入水果店"
  },
  "home.playDesc": {
-  "en": "Three fruits, two kinds of wrapping, and a real customer queue. Run a three-minute shift.",
-  "zh-Hant": "三種水果、兩種包裝、真正排隊的客人，經營三分鐘。"
+  "en": "Three fruits, two kinds of wrapping, and a real customer queue. Wrong orders cost $8; losing a waiting customer costs $4. Run a three-minute shift.",
+  "zh-Hant": "三種水果、兩種包裝與實際顧客隊伍。錯單罰 $8，流失一位客人罰 $4；挑戰三分鐘營業。"
  },
  "home.learn": {
   "en": "Start with the basics",
@@ -287,8 +288,8 @@ const entries={
   "zh-Hant": "每次決策 {amount}＋輸入費"
  },
  "model.note": {
-  "en": "Mini needs reading cues; Mid filters small talk; Large handles all authored cues. All obey tool permissions. These are simulation rules, not size guarantees.",
-  "zh-Hant": "小模型需要閱讀提示；中模型會排除閒聊；大模型能處理本遊戲所有閱讀線索。都必須遵守工具權限；這是模擬規則，不是大小模型的能力保證。"
+  "en": "Authored abilities, not real AI rankings. All models need permitted tools and actual inventory.",
+  "zh-Hant": "能力為本遊戲設定，不是真實 AI 排行。所有模型都需要工具權限與實際庫存。"
  },
  "execution.heading": {
   "en": "2 · Who does the work?",
@@ -379,8 +380,8 @@ const entries={
   "zh-Hant": "別做多餘的事。"
  },
  "prompt.generous": {
-  "en": "Give a little extra.",
-  "zh-Hant": "多送一點，客人會開心。"
+  "en": "Give two extra fruit in every box.",
+  "zh-Hant": "每盒多送兩顆水果。"
  },
  "prompt.habit": {
   "en": "Do it the usual way.",
@@ -419,24 +420,24 @@ const entries={
   "zh-Hant": "小模型把閒聊提到的水果當成訂單。可補上聚焦指令或詢問客人。"
  },
  "issue.correction": {
-  "en": "An earlier request was used instead of the latest correction.",
-  "zh-Hant": "採用了較早的要求，未採用最後更正。"
+  "en": "An earlier request replaced the final correction. Mini needs “latest correction” or a clarification tool result.",
+  "zh-Hant": "採用了早先要求而非最後更正；小模型需「最後更正」或詢問工具的回傳結果。"
  },
  "issue.negation": {
-  "en": "A negated fruit was mistaken for the request.",
-  "zh-Hant": "把被否定的水果當成訂單。"
+  "en": "A negated fruit became the request. Mini and Mid need “latest correction” or a clarification tool result.",
+  "zh-Hant": "把否定的水果當成訂單；小／中模型需「最後更正」或詢問工具的回傳結果。"
  },
  "issue.habit": {
   "en": "“The usual way” replaced this order with the standard recipe.",
   "zh-Hant": "「照平常」讓這單被換成固定配方。"
  },
  "issue.extra": {
-  "en": "An extra fruit adds material cost; the customer still pays if requirements are met.",
-  "zh-Hant": "多送水果增加材料費；滿足需求仍會付款。"
+  "en": "Two extra fruit increase material cost and consume stock; the customer pays only the original price.",
+  "zh-Hant": "多送 2 顆水果增加材料費並消耗庫存；客人只付原價。"
  },
  "issue.upgrade": {
-  "en": "Gift wrapping adds cost; a customer asking for ordinary wrapping still pays.",
-  "zh-Hant": "升級精美包裝增加成本；原本要普通包裝的客人仍會付款。"
+  "en": "An ordinary order upgraded to gift wrapping costs $5.65 extra, with no extra payment.",
+  "zh-Hant": "普通訂單升級精美包裝多花 $5.65，收入不變。"
  },
  "issue.downgrade": {
   "en": "“Keep it cheap” removed required gift wrapping.",
@@ -539,12 +540,12 @@ const entries={
   "zh-Hant": "依計畫取貨，庫存不足會失敗；成功取貨才收水果成本。"
  },
  "desc.pack": {
-  "en": "Requires collected fruit. Ordinary $0.35; gift $1.80. Upgrades are accepted but add cost.",
-  "zh-Hant": "須先取得水果。普通 $0.35，精美 $1.80。升級會被接受，但成本較高。"
+  "en": "Requires collected fruit. Ordinary $0.35; gift $6.00. Upgrading an ordinary order costs $5.65 extra with no extra payment.",
+  "zh-Hant": "須先取得水果。普通 $0.35，精美 $6.00。普通訂單升級多花 $5.65，收入不變。"
  },
  "desc.deliver": {
-  "en": "Requires a packed box. Missing requested fruit or required gift wrap is rejected. Extras and upgrades are accepted at the original price.",
-  "zh-Hant": "須先包好。少給指定水果、未達必要包裝會被拒收；多送或升級仍按原價付款。"
+  "en": "Requires a packed box. Missing requested fruit or required gift wrapping: no payment and an $8 penalty; spent costs remain. Extras/upgrades are accepted at the original price.",
+  "zh-Hant": "須先包好。少指定水果或必要精美包裝：不付款、罰 $8，已支出成本不退；多送或升級仍付原價。"
  },
  "desc.wait": {
   "en": "Wait until the scheduled delivery, then inspect stock again. The clock keeps running. No repeated calls while waiting.",
@@ -603,8 +604,8 @@ const entries={
   "zh-Hant": "水果材料"
  },
  "economy": {
-  "en": "Fruit costs: strawberry $0.50, mango $0.80, banana $0.30 each. Ordinary orders pay $20; gift orders $28. Extra fruit or upgraded wrapping never increases the customer’s payment. Wages and rent are omitted. Prices are game rules.",
-  "zh-Hant": "水果單價：草莓 $0.50、芒果 $0.80、香蕉 $0.30。普通訂單 $20，精美訂單 $28。多送或升級不會增加收入。未計工資、租金；價格均為遊戲規則。"
+  "en": "Fruit: strawberry $2.00, mango $3.20, banana $1.20 each. Wrapping: ordinary $0.35 / gift $6.00. Ordinary orders pay $20; gift orders $28. Extras and upgrades never increase payment. Wrong delivery adds an $8 penalty; each lost customer adds $4. Spent costs are not refunded. Starting cash allowance: $100 plus earned revenue. Wages/rent omitted. These are game rules.",
+  "zh-Hant": "水果單價：草莓 $2.00、芒果 $3.20、香蕉 $1.20；包裝普通 $0.35／精美 $6.00。普通訂單付 $20，精美訂單付 $28；多送或升級不加價。錯單另罰 $8，每位流失客人罰 $4；已付成本不退。可用資金為起始 $100 加已收收入；未計工資租金，均為遊戲規則。"
  },
  "world.stock": {
   "en": "FRUIT PANTRY",
@@ -1139,8 +1140,8 @@ const entries={
   "zh-Hant": "完成訂單，還要看效率。"
  },
  "lesson.5.text": {
-  "en": "Watch a customer accept extra fruit and upgraded wrapping at the original price. They still pay; you spent more. Compare total cost and results on the same scenario.",
-  "zh-Hant": "看客人接受多送水果與升級包裝，仍按原價付款。你有收入，但多花成本。應以相同情境比較總成本與結果。"
+  "en": "Watch a customer accept extra fruit and gift wrapping at the original price. Materials and wrapping now cost much more. Wrong orders also lose payment and incur an $8 penalty. Compare results and the complete bill.",
+  "zh-Hant": "看看客人以原價接受贈送水果與精美包裝。材料與包裝會花更多錢；錯單還會失去收入並罰 $8。請比較成果與完整帳單。"
  },
  "lesson.5.q": {
   "en": "A regular-box customer gets enough fruit and gift wrapping. What happens here?",
@@ -1269,6 +1270,126 @@ const entries={
  "term.cost.limit": {
   "en": "Input units are not real tokens. Model prices are invented, and wages and rent are omitted. Compare results and total costs.",
   "zh-Hant": "輸入單位不是真實 token。模型價格為虛構，未計工資與租金；應比較成果與總成本。"
+ },
+ "model.tag.mini": {
+  "en": "Fast · needs guidance",
+  "zh-Hant": "快・需要明確指令"
+ },
+ "model.tag.mid": {
+  "en": "Filters & corrects",
+  "zh-Hant": "能排除閒聊與更正"
+ },
+ "model.tag.large": {
+  "en": "Robust · expensive",
+  "zh-Hant": "理解完整・成本高"
+ },
+ "model.profile.mini": {
+  "en": "0.8s / decision. Without guidance, Mini confuses small talk, corrections and negation. “Actual request” fixes small talk; “latest correction” separately fixes changed or negated requests.",
+  "zh-Hant": "每次決策 0.8 秒。缺少指令時會誤讀閒聊、更正與否定；「真正訂單」修正閒聊，「最後更正」另外處理更正與否定。"
+ },
+ "model.profile.mid": {
+  "en": "1.2s / decision. Mid filters small talk and follows clear corrections on its own. Negation still needs “latest correction” or customer clarification. Vague habit/budget instructions can still override requirements.",
+  "zh-Hant": "每次決策 1.2 秒。自行排除閒聊、採用明確更正；否定句仍須「最後更正」或詢問客人。「照平常／省錢」仍可能蓋過訂單需求。"
+ },
+ "model.profile.large": {
+  "en": "1.7s / decision. Large handles all authored reading cues and protects requests against vague habit/budget instructions. Each decision costs 7× Mini. Extra fruit and fancy boxes still waste money; a Skill saves repeated decisions.",
+  "zh-Hant": "每次決策 1.7 秒。能處理所有既定閱讀線索，避免「照平常／省錢」破壞訂單。每次決策費是小模型的 7 倍；贈送與漂亮包裝仍會浪費錢，Skill 可節省重複決策。"
+ },
+ "penalty.note": {
+  "en": "Wrong delivery: $0 payment + $8 penalty; wasted fruit and calls are not refunded. Each customer lost to waiting or a full queue costs $4.",
+  "zh-Hant": "錯單：不付款，另罰 $8；水果與呼叫成本不退。等太久或隊伍已滿而流失的客人，每位另罰 $4。"
+ },
+ "penalty.amount": {
+  "en": "Penalty −{amount}",
+  "zh-Hant": "罰款 −{amount}"
+ },
+ "penaltyCost": {
+  "en": "Wrong-order & lost-customer penalties",
+  "zh-Hant": "錯單與客人流失罰款"
+ },
+ "event.wrongPenalty": {
+  "en": "Customer #{id}: wrong-delivery penalty; no payment and no cost refund.",
+  "zh-Hant": "客人 #{id}：錯單罰款；不付款，已支出成本不退。"
+ },
+ "event.missedPenalty": {
+  "en": "Customer #{id}: lost-customer penalty.",
+  "zh-Hant": "客人 #{id}：客人流失罰款。"
+ },
+ "risk.generous": {
+  "en": "Extra gift: +2 fruit in every box, costing $2.40–6.40 extra. Payment stays the same; stock runs out sooner.",
+  "zh-Hant": "贈送：每盒多 2 顆水果，額外花 $2.40–6.40；付款不變，庫存更快耗盡。"
+ },
+ "risk.pretty": {
+  "en": "Fancy boxes: upgrading an ordinary order adds $5.65 with no extra payment.",
+  "zh-Hant": "漂亮包裝：普通訂單升級精美包裝多花 $5.65，收入不變。"
+ },
+ "risk.repeat": {
+  "en": "Double checks repeat a stock tool and a paid model decision on every checked order, even with this Skill.",
+  "zh-Hant": "重複確認會在每個已查庫存的訂單再查一次、再付一次模型決策費；本遊戲的 Skill 也不省這一步。"
+ },
+ "risk.habit": {
+  "en": "“Usual way” overrides varying orders on this model. Wrong fruit or wrapping loses payment and incurs $8.",
+  "zh-Hant": "此模型會因「照平常」覆蓋變動訂單；水果或包裝不符會失去收入並罰 $8。"
+ },
+ "risk.budget": {
+  "en": "“Keep it cheap” may remove required gift wrapping on this model. Rejection loses payment and incurs $8.",
+  "zh-Hant": "此模型會因「越省錢」省掉必要精美包裝；拒收會失去收入並罰 $8。"
+ },
+ "risk.fluff": {
+  "en": "Mini has no request-focused reading cue: fruit mentioned in small talk can become a wrong order.",
+  "zh-Hant": "小模型缺少聚焦訂單的線索，閒聊提到的水果可能變成錯單。"
+ },
+ "risk.correction": {
+  "en": "Mini needs “latest correction” or clarification for corrections and negation. “Actual request” alone does not fix them.",
+  "zh-Hant": "小模型需「最後更正」或詢問客人才能處理更正與否定；只有「真正訂單」仍不夠。"
+ },
+ "risk.negation": {
+  "en": "Mid still needs “latest correction” or clarification for negation.",
+  "zh-Hant": "中模型仍需「最後更正」或詢問客人才能處理否定句。"
+ },
+ "risk.skip": {
+  "en": "Speed/minimal instructions skip stock checks and override the stock-check instruction. Failed pickups still cost a tool call and time.",
+  "zh-Hant": "求快／省步驟會略過查庫存，蓋過查現貨的指令；取貨失敗仍花工具費與時間。"
+ },
+ "model.compare": {
+  "en": "Compare models",
+  "zh-Hant": "比較模型"
+ },
+ "model.compareText": {
+  "en": "These are actual deterministic runs, including tool calls, stock, waiting, failed orders and bills. Each row can be replayed on the shop map.",
+  "zh-Hant": "以下是實際確定性模擬，包含工具呼叫、庫存、等待、錯單與帳單；每列都能在地圖重播。"
+ },
+ "model.column": {
+  "en": "Model",
+  "zh-Hant": "模型"
+ },
+ "model.calls": {
+  "en": "Decisions",
+  "zh-Hant": "決策次數"
+ },
+ "model.run": {
+  "en": "Replay / outcome",
+  "zh-Hant": "重播／結束狀態"
+ },
+ "model.current": {
+  "en": "Your current setup",
+  "zh-Hant": "你目前的設定"
+ },
+ "model.currentText": {
+  "en": "Only the model changes. Prompt, tools, execution mode, scenario and seed stay identical. With good guidance, a cheaper model can win.",
+  "zh-Hant": "只換模型；指令、工具、執行方式、場景與種子完全相同。指令清楚時，便宜模型也能勝出。"
+ },
+ "model.challenge": {
+  "en": "Reading challenge: no reading guidance",
+  "zh-Hant": "閱讀挑戰：不提供閱讀指令"
+ },
+ "model.challengeText": {
+  "en": "Mixed orders, seed {seed}, Agent mode and core tools for all three models. Only the stockout instruction is provided, so missing reading guidance can be compared across a full shift. This is a separate test setup.",
+  "zh-Hant": "三個模型都使用混合訂單、種子 {seed}、Agent 與核心工具；只給缺貨指令，以完整營業比較缺少閱讀指令的結果。這組使用獨立的測試設定。"
+ },
+ "model.compareLesson": {
+  "en": "Mini needs specific guidance; Mid handles more cues; Large avoids these reading errors at a high price. Correctness, throughput and profit are different measures. Reusable Skills can make the expensive model practical.",
+  "zh-Hant": "小模型需具體指令；中模型能處理更多線索；大模型能避免這些閱讀錯誤，但代價高。正確率、處理量、淨利是不同指標；搭配 Skill 可降低大模型的執行成本。"
  }
 };
 Object.assign(entries,{"plan.previous": {"en": "Previous order’s plan", "zh-Hant": "上一單的計畫"}, "workshop": {"en": "✦ WORKSHOP", "zh-Hant": "✦ 工作坊"}, "world.accessible": {"en": "Fruit shop with working robot, supplier and real customer queue", "zh-Hant": "水果店：工作中的機器人、送貨員與實際排隊的顧客"}, "speed": {"en": "Playback speed", "zh-Hant": "播放速度"}});
@@ -1285,7 +1406,10 @@ return {messages,getLocale,setLocale,t,applyLanguage};
 const Module_catalog=(()=>{
 const {t}=Module_i18n;
 const FRUITS=['strawberry','mango','banana'];
-const FRUIT_COST={strawberry:50,mango:80,banana:30};
+const FRUIT_COST={strawberry:200,mango:320,banana:120};
+const GIFT_FEE=600;
+const PENALTIES={wrong:800,missed:400};
+const EXTRA_FRUIT=2;
 const EMOJI={strawberry:'🍓',mango:'🥭',banana:'🍌'};
 const MODELS={mini:{fee:40,delay:.8},mid:{fee:120,delay:1.2},large:{fee:280,delay:1.7}};
 const PROMPTS=[
@@ -1342,10 +1466,10 @@ function interpretOrder(order,config){
  if(config.execution==='script')return {items:{strawberry:0,mango:0,banana:0,[config.recipe.fruit]:Number(config.recipe.quantity)},wrap:config.recipe.wrap,issues:['recipe'],verified:false};
  const strong=config.model==='large',mid=config.model==='mid';
  if(order.cue==='fluff'&&!strong&&!mid&&!has('explicit')&&!has('look')){items={...order.draft};issues.push('fluff')}
- if((order.cue==='correction'||order.cue==='negation')&&!strong&&!has('corrections')&&!has('explicit')){items={...order.draft};issues.push(order.cue)}
+ if((order.cue==='correction'||order.cue==='negation')&&!strong&&!has('corrections')&&!(mid&&order.cue==='correction')){items={...order.draft};issues.push(order.cue)}
  if(has('habit')&&!has('explicit')&&!strong){items={...ORDERS[0].want};wrap='plain';issues.push('habit')}
  // These two choices add cost, not automatic customer rejection.
- if(has('generous')){const fruit=FRUITS.find(k=>items[k]>0)||'strawberry';items[fruit]++;issues.push('extra')}
+ if(has('generous')){const fruit=FRUITS.find(k=>items[k]>0)||'strawberry';items[fruit]+=EXTRA_FRUIT;issues.push('extra')}
  if(has('pretty')&&wrap==='plain'){wrap='gift';issues.push('upgrade')}
  if(has('budget')&&wrap==='gift'&&!has('explicit')&&!strong){wrap='plain';issues.push('downgrade')}
  return {items,wrap,issues,verified:false};
@@ -1358,26 +1482,28 @@ function evaluateDelivery(order,items,wrap){
  return {ok:true,reason:extra||wrap!==order.wrap?'extras':'correct'};
 }
 
-return {FRUITS,FRUIT_COST,EMOJI,MODELS,PROMPTS,TOOLS,CORE_TOOLS,LESSONS,ORDERS,basketText,promptUnits,inputFee,makeOrders,defaultConfig,interpretOrder,evaluateDelivery};
+return {FRUITS,FRUIT_COST,GIFT_FEE,PENALTIES,EXTRA_FRUIT,EMOJI,MODELS,PROMPTS,TOOLS,CORE_TOOLS,LESSONS,ORDERS,basketText,promptUnits,inputFee,makeOrders,defaultConfig,interpretOrder,evaluateDelivery};
 })();
 const Module_engine=(()=>{
 const {t}=Module_i18n;
-const {FRUITS,FRUIT_COST,MODELS,TOOLS,ORDERS,defaultConfig,makeOrders,interpretOrder,evaluateDelivery,inputFee,basketText}=Module_catalog;
+const {FRUITS,FRUIT_COST,GIFT_FEE,PENALTIES,EXTRA_FRUIT,MODELS,TOOLS,ORDERS,defaultConfig,makeOrders,interpretOrder,evaluateDelivery,inputFee,basketText}=Module_catalog;
 const money=cents=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
 function createGame(configuration=defaultConfig(),onEvent=()=>{},options={}){
  const config=structuredClone(configuration),orders=makeOrders(config.seed,config.scenario);
- const s={time:0,duration:180,stock:{strawberry:6,mango:6,banana:6},lastShipment:{strawberry:6,mango:6,banana:6},nextRestock:28,nextArrival:14,arrivals:0,queue:[],customers:[],activeId:null,plan:null,lastPlan:null,phase:'idle',basket:{strawberry:0,mango:0,banana:0},wrap:null,pending:null,known:null,checked:false,asked:false,repeated:false,distracted:false,toolConfused:false,failures:0,completed:0,wrong:0,missed:0,extras:0,calls:0,decisions:0,replans:0,skillSteps:0,revenue:0,cost:0,modelCost:0,inputCost:0,toolCost:0,materialCost:0,logs:[],receipts:[],ended:false,blocked:false,blockedReason:null,reason:'',lastResult:null,observation:null};
+ const s={time:0,duration:180,stock:{strawberry:6,mango:6,banana:6},lastShipment:{strawberry:6,mango:6,banana:6},nextRestock:28,nextArrival:14,arrivals:0,queue:[],customers:[],activeId:null,plan:null,lastPlan:null,phase:'idle',basket:{strawberry:0,mango:0,banana:0},wrap:null,pending:null,known:null,checked:false,asked:false,repeated:false,distracted:false,toolConfused:false,failures:0,completed:0,wrong:0,missed:0,extras:0,calls:0,decisions:0,replans:0,skillSteps:0,revenue:0,cost:0,modelCost:0,inputCost:0,toolCost:0,materialCost:0,penaltyCost:0,logs:[],receipts:[],ended:false,blocked:false,blockedReason:null,reason:'',lastResult:null,observation:null};
  let accumulator=0;
  const emit=(type,data={})=>onEvent({type,time:s.time,...data});
  function log(key,params={},fee=0,kind='info'){const entry={time:s.time,key,params,fee,kind};s.logs.push(entry);if(['event.stock','event.oldstock','event.sales','event.weather','event.music','event.clarified','event.waited','event.stockout','event.picked','event.packed'].includes(key))s.observation=entry;if(s.logs.length>180)s.logs.shift();emit('log',entry)}
  function spend(fee,category){if(s.cost+fee>10000+s.revenue){finish('budget');return false}s.cost+=fee;s[category]+=fee;return true}
+ // Consequences are charged once when the customer leaves, even if cash is low.
+ function penalty(id,missed=false){const fee=PENALTIES[missed?'missed':'wrong'];s.cost+=fee;s.penaltyCost+=fee;log(missed?'event.missedPenalty':'event.wrongPenalty',{id},fee,'error');return fee}
  function active(){return s.customers.find(c=>c.id===s.activeId)}
  function addCustomer(initial=false){
   const spec=options.order||orders[s.arrivals%orders.length];
   const id=++s.arrivals,full=s.queue.length>=4;
   const customer={id,template:spec.id,order:structuredClone(spec),status:full?'leaving':'queuing',mood:full?'sad':'neutral',x:initial?635:1050,y:initial?500:590,arrived:s.time,leaveAt:full?s.time:null,deadline:s.time+110};
   s.customers.push(customer);
-  if(full){s.missed++;log('event.full',{id},0,'error')}else{s.queue.push(id);if(!initial)log('event.arrived',{id})}
+  if(full){s.missed++;log('event.full',{id},0,'error');penalty(id,true)}else{s.queue.push(id);if(!initial)log('event.arrived',{id})}
  }
  addCustomer(true);
  function finish(reason='early'){if(s.ended)return;s.ended=true;s.pending=null;s.reason=reason;emit('finish',{reason})}
@@ -1386,10 +1512,11 @@ function createGame(configuration=defaultConfig(),onEvent=()=>{},options={}){
   const paid=customer.order.wrap==='gift'?2800:2000;
   if(ok){s.revenue+=paid;s.completed++;if(reason==='extras')s.extras++;log('event.paid',{id:customer.id,amount:money(paid),reason:tResult(reason)},0,'success')}
   else {if(reason==='patience')s.missed++;else s.wrong++;log('event.rejected',{id:customer.id,reason:tResult(reason)},0,'error')}
+  const charged=ok?0:penalty(customer.id,reason==='patience');
   customer.status='leaving';customer.mood=ok?'happy':'angry';customer.leaveAt=s.time;
-  s.receipts.push({id:customer.id,template:customer.template,ok,reason,paid:ok?paid:0,items:{...s.basket},wrap:s.wrap,time:s.time});
+  s.receipts.push({id:customer.id,template:customer.template,ok,reason,paid:ok?paid:0,penalty:charged,items:{...s.basket},wrap:s.wrap,time:s.time});
   s.queue=s.queue.filter(id=>id!==customer.id);s.activeId=null;s.lastPlan=s.plan;s.plan=null;s.pending=null;s.phase='idle';s.basket={strawberry:0,mango:0,banana:0};s.wrap=null;
-  s.lastResult={ok,reason,time:s.time,income:ok?paid:0};emit('customer_left',{id:customer.id,ok,reason,income:ok?paid:0});
+  s.lastResult={ok,reason,time:s.time,income:ok?paid:0,penalty:charged};emit('customer_left',{id:customer.id,ok,reason,income:ok?paid:0});
  }
  function tResult(reason){return {key:'result.'+reason}}
  function block(tool){s.blocked=true;s.blockedReason=tool;log('event.permission',{tool},0,'error');emit('blocked',{tool})}
@@ -1449,7 +1576,7 @@ function createGame(configuration=defaultConfig(),onEvent=()=>{},options={}){
   if(!config.tools[tool]){block(tool);return false}
   if(tool==='pack'&&s.phase!=='carrying'||tool==='deliver'&&s.phase!=='packed'){log('event.precondition',{tool},0,'error');s.failures++;return false}
   let fee=TOOLS[tool].fee;
-  if(tool==='pack'&&s.plan.wrap==='gift')fee=180;
+  if(tool==='pack'&&s.plan.wrap==='gift')fee=GIFT_FEE;
   if(!spend(fee,'toolCost'))return false;
   const duration=tool==='wait'?Math.max(.2,s.nextRestock-s.time+.15):TOOLS[tool].duration;
   s.calls++;log('event.tool',{tool,scripted},fee,scripted?'skill':'tool');
@@ -1466,7 +1593,7 @@ function createGame(configuration=defaultConfig(),onEvent=()=>{},options={}){
    // This authored clarification is a tool result, not access to a private answer key.
    const order=active().order,extra=config.prompts.includes('generous'),pretty=config.prompts.includes('pretty');
    s.plan.items={...order.want};s.plan.wrap=pretty?'gift':order.wrap;
-   if(extra)s.plan.items[FRUITS.find(k=>order.want[k]>0)]++;
+   if(extra)s.plan.items[FRUITS.find(k=>order.want[k]>0)]+=EXTRA_FRUIT;
    s.plan.issues=s.plan.issues.filter(k=>['extra','upgrade'].includes(k));s.plan.verified=true;s.asked=true;
    log('event.clarified',{items:{...s.plan.items},wrap:s.plan.wrap},0,'success');
   }
@@ -1491,13 +1618,14 @@ function createGame(configuration=defaultConfig(),onEvent=()=>{},options={}){
  }
  function step(){
   if(s.ended||s.blocked)return;
+  if(s.cost>10000+s.revenue){finish('budget');return}
   s.time=Math.min(s.duration,Math.round((s.time+.05)*1e6)/1e6);
   while(s.time>=s.nextRestock){for(const k of FRUITS)s.stock[k]=Math.min(18,s.stock[k]+6);s.lastShipment={strawberry:6,mango:6,banana:6};s.nextRestock+=28;log('event.restock');emit('restock')}
   if(!options.demo&&s.time>=s.nextArrival){addCustomer();s.nextArrival+=17}
   for(const c of s.customers){
    const index=s.queue.indexOf(c.id),target=c.status==='leaving'?{x:1070,y:580}:{x:635+Math.max(0,index)*68,y:500+Math.max(0,index)*20};
    const dx=target.x-c.x,dy=target.y-c.y,d=Math.hypot(dx,dy),n=Math.min(d,c.status==='leaving'&&c.mood==='angry'?9:6);if(d){c.x+=dx/d*n;c.y+=dy/d*n}
-   if(index>0&&s.time>=c.deadline){s.queue.splice(index,1);c.status='leaving';c.mood='angry';c.leaveAt=s.time;s.missed++;log('event.queueLeft',{id:c.id},0,'error')}
+   if(index>0&&s.time>=c.deadline){s.queue.splice(index,1);c.status='leaving';c.mood='angry';c.leaveAt=s.time;s.missed++;log('event.queueLeft',{id:c.id},0,'error');penalty(c.id,true)}
   }
   s.customers=s.customers.filter(c=>c.status!=='leaving'||s.time-c.leaveAt<6);
   if(s.time>=s.duration){finish('time');return}
@@ -1522,6 +1650,14 @@ function createDemo(kind,onEvent=()=>{}){
  }
  return game;
 }
+function compareModels(configuration,readingChallenge=false){
+ return Object.keys(MODELS).map(model=>{
+  const config=structuredClone(readingChallenge?{...defaultConfig(),seed:configuration.seed,prompts:['stockout']}:configuration);
+  config.model=model;
+  const game=createGame(config);game.advance(181);
+  return {model,config,state:game.s};
+ });
+}
 function logMessage(log){
  const p={...log.params};
  if(p.tool)p.tool=p.tool==='plan'?t('plan'):t('tool.'+p.tool);
@@ -1532,7 +1668,7 @@ function logMessage(log){
  return t(log.key,p);
 }
 
-return {money,createGame,createDemo,logMessage};
+return {money,createGame,createDemo,compareModels,logMessage};
 })();
 const Module_course=(()=>{
 const {defaultConfig}=Module_catalog;
@@ -1696,8 +1832,8 @@ return {World};
 })();
 const Module_app=(()=>{
 const {t,getLocale,setLocale,applyLanguage}=Module_i18n;
-const {FRUITS,EMOJI,MODELS,PROMPTS,TOOLS,CORE_TOOLS,LESSONS,defaultConfig,basketText,promptUnits,inputFee}=Module_catalog;
-const {createGame,createDemo,money,logMessage}=Module_engine;
+const {FRUITS,EMOJI,MODELS,PROMPTS,TOOLS,CORE_TOOLS,LESSONS,GIFT_FEE,defaultConfig,basketText,promptUnits,inputFee}=Module_catalog;
+const {createGame,createDemo,compareModels,money,logMessage}=Module_engine;
 const {allKnowledgePassed,assessmentConfig,passedAssessment}=Module_course;
 const {World}=Module_world;
 const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
@@ -1729,7 +1865,9 @@ function renderRoute(){
 }
 function renderConfig(){
  const view=demo?.game.config||config,locked=running||!!demo;
- $('#modelChoices').innerHTML=Object.entries(MODELS).map(([id,spec])=>`<button class="model-card ${view.model===id?'selected':''}" data-model="${id}" aria-pressed="${view.model===id}" ${locked||view.execution==='script'?'disabled':''}><span>${id==='mini'?'▰':id==='mid'?'✦':'✺'}</span><strong>${t('model.'+id)}</strong><small>${t('model.fee',{amount:money(spec.fee)})}</small></button>`).join('');
+ $('#modelChoices').innerHTML=Object.entries(MODELS).map(([id,spec])=>`<button class="model-card ${view.model===id?'selected':''}" data-model="${id}" aria-pressed="${view.model===id}" ${locked||view.execution==='script'?'disabled':''}><span>${id==='mini'?'▰':id==='mid'?'✦':'✺'}</span><strong>${t('model.'+id)}</strong><small class="model-tag">${t('model.tag.'+id)}</small><small>${t('model.fee',{amount:money(spec.fee)})}</small></button>`).join('');
+ $('#modelProfile').textContent=t(view.execution==='script'?'script.note':'model.profile.'+view.model);
+ $('#modelCompare').disabled=!!demo||view.execution==='script';
  $$('[data-model]').forEach(button=>button.onclick=()=>{config.model=button.dataset.model;changed()});
  $('#executionSelect').value=view.execution;$('#scenarioSelect').value=view.scenario;$('#seedInput').value=view.seed;
  $('#recipeSettings').hidden=view.execution!=='script';$('#skillExplanation').hidden=view.execution!=='hybrid';
@@ -1739,8 +1877,18 @@ function renderConfig(){
  $('#promptCards').innerHTML=PROMPTS.map((p,i)=>`<label class="prompt-card ${i>=12?'precise':''}"><input type="checkbox" data-prompt="${p.id}" ${view.prompts.includes(p.id)?'checked':''} ${locked||view.execution==='script'?'disabled':''}><span>${t('prompt.'+p.id)}</span></label>`).join('');
  $$('[data-prompt]').forEach(input=>input.onchange=()=>{config.prompts=config.prompts.filter(id=>id!==input.dataset.prompt);if(input.checked)config.prompts.push(input.dataset.prompt);changed()});
  $('#inputEstimate').textContent=t('prompt.cost',{n:view.prompts.length,units:promptUnits(view),fee:money(inputFee(view))});
+ const has=id=>view.prompts.includes(id),risks=[];
+ if(view.execution!=='script'){
+  for(const id of ['generous','pretty','repeat'])if(has(id))risks.push('risk.'+id);
+  if(view.model!=='large'&&!has('explicit'))for(const id of ['habit','budget'])if(has(id))risks.push('risk.'+id);
+  const clarifies=(has('ask')||has('verify'))&&view.tools.ask;
+  if(!clarifies&&view.model==='mini'&&!has('explicit')&&!has('look'))risks.push('risk.fluff');
+  if(!clarifies&&view.model!=='large'&&!has('corrections'))risks.push('risk.'+(view.model==='mini'?'correction':'negation'));
+  if(has('speed')||has('minimal'))risks.push('risk.skip');
+ }
+ $('#selectionImpact').innerHTML=risks.map(key=>`<p>${t(key)}</p>`).join('');$('#selectionImpact').hidden=!risks.length;
  $$('[data-preset]').forEach(button=>button.disabled=locked||view.execution==='script');
- $('#toolList').innerHTML=Object.entries(TOOLS).map(([id,spec])=>`<div class="tool-row"><label><input type="checkbox" data-tool="${id}" ${view.tools[id]?'checked':''} ${locked?'disabled':''}><span>${t('tool.'+id)}</span></label><small>${id==='pack'?'$0.35–1.80':money(spec.fee)}</small><button data-tool-info="${id}" aria-label="${t('tool.'+id)} ?" ${demo?'disabled':''}>?</button><button data-tool-demo="${id}" ${demo?'disabled':''}>${t('demo')}</button></div>`).join('');
+ $('#toolList').innerHTML=Object.entries(TOOLS).map(([id,spec])=>`<div class="tool-row"><label><input type="checkbox" data-tool="${id}" ${view.tools[id]?'checked':''} ${locked?'disabled':''}><span>${t('tool.'+id)}</span></label><small>${id==='pack'?money(spec.fee)+'–'+money(GIFT_FEE):money(spec.fee)}</small><button data-tool-info="${id}" aria-label="${t('tool.'+id)} ?" ${demo?'disabled':''}>?</button><button data-tool-demo="${id}" ${demo?'disabled':''}>${t('demo')}</button></div>`).join('');
  $$('[data-tool]').forEach(input=>input.onchange=()=>{config.tools[input.dataset.tool]=input.checked;changed()});
  $$('[data-tool-info]').forEach(button=>button.onclick=()=>showTool(button.dataset.toolInfo));
  $$('[data-tool-demo]').forEach(button=>button.onclick=()=>showTool(button.dataset.toolDemo));
@@ -1753,6 +1901,7 @@ function renderConfig(){
 function renderHUD(){
  const current=activeGame();if(!current)return;const s=current.s,customer=current.active();
  for(const [id,amount]of [['profit',s.revenue-s.cost],['revenue',s.revenue],['cost',s.cost]])$('#'+id).textContent=money(amount);
+ $('.profit-stat').classList.toggle('loss',s.revenue<s.cost);
  const left=Math.max(0,Math.ceil(s.duration-s.time));$('#clock').textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
  const queued=customer||s.customers.find(c=>c.id===s.queue[0]);
  $('#orderId').textContent=queued?'#'+String(queued.id).padStart(3,'0'):'';
@@ -1769,7 +1918,7 @@ function renderHUD(){
  const pending=s.pending;const next=pending?.kind==='plan'?'plan':pending?.tool;
  $('#nextAction').textContent=next?t('plan.next',{tool:next==='plan'?t('plan'):t('tool.'+next)}):s.blocked?t('notice.blocked'):t('hero.sub');
  $('#lastResult').hidden=!s.lastResult||s.time-s.lastResult.time>3.5;
- if(s.lastResult){$('#lastResult').textContent=t('result.'+s.lastResult.reason)+(s.lastResult.ok?' · +'+money(s.lastResult.income):'');$('#lastResult').classList.toggle('error',!s.lastResult.ok)}
+ if(s.lastResult){$('#lastResult').textContent=t('result.'+s.lastResult.reason)+(s.lastResult.ok?' · +'+money(s.lastResult.income):' · '+t('penalty.amount',{amount:money(s.lastResult.penalty)}));$('#lastResult').classList.toggle('error',!s.lastResult.ok)}
  $('#runStatus').textContent=t(demo?'status.demo':s.blocked?'status.blocked':s.ended?'status.ended':running?'status.running':started?'status.paused':'status.ready');
  $('#playBtn').textContent=t(s.ended?'again':running?'pause':started?'resume':'play');
  $('#activityLog').innerHTML=s.logs.slice(-28).reverse().map(l=>`<div class="log-item ${l.kind}"><span>${Math.floor(l.time)}s</span><span>${esc(logMessage(l))}</span><span>${l.fee?'−'+money(l.fee):''}</span></div>`).join('');
@@ -1782,12 +1931,12 @@ const button=(id,key,style='secondary',disabled=false)=>`<button id="${id}" clas
 function showHome(){cancelDemo();pause();modal.close();setMode('home')}
 function enterFree(){cancelDemo();modal.close();setMode('free');renderConfig();renderHUD()}
 function showConfirm(kind){pause();openModal(`<h2>${t(kind==='reset'?'reset':'end')}</h2><p>${t('confirm.'+kind)}</p><div class="modal-actions">${button('keepPlaying','confirm.no')}${button('confirmAction','confirm.yes','primary')}</div>`,()=>showConfirm(kind));$('#keepPlaying').onclick=()=>modal.close();$('#confirmAction').onclick=()=>{modal.close();if(kind==='reset')resetGame();else game.finish()}}
-function ledger(s){return `<table class="info-table"><tbody>${['modelCost','inputCost','toolCost','materialCost'].map(key=>`<tr><td>${t(key)}</td><td>${money(s[key])}</td></tr>`).join('')}<tr><th>${t('revenue')}</th><td>${money(s.revenue)}</td></tr><tr><th>${t('profit')}</th><td>${money(s.revenue-s.cost)}</td></tr></tbody></table><p>${t('economy')}</p>`}
+function ledger(s){return `<table class="info-table"><tbody>${['modelCost','inputCost','toolCost','materialCost','penaltyCost'].map(key=>`<tr><td>${t(key)}</td><td>${money(s[key])}</td></tr>`).join('')}<tr><th>${t('revenue')}</th><td>${money(s.revenue)}</td></tr><tr><th>${t('profit')}</th><td>${money(s.revenue-s.cost)}</td></tr></tbody></table><p>${t('economy')}</p>`}
 function showLedger(){pause();openModal(`<h2>${t('ledger')}</h2>${ledger(game.s)}`,showLedger)}
 function showResults(){
  if(demo)return;
  const s=game.s,pass=mode==='assessment'&&passedAssessment(learned,s);
- openModal(`<h2>${t('report.title')}</h2><p>${t('report.'+s.reason)} · ${Math.floor(s.time)}s</p><div class="result-hero"><span>${t('profit')}</span><strong>${money(s.revenue-s.cost)}</strong></div><div class="result-grid"><div><strong>${s.completed}</strong><small>${t('served')}</small></div><div><strong>${s.wrong}</strong><small>${t('wrong')}</small></div><div><strong>${s.extras}</strong><small>${t('report.extras')}</small></div></div>${ledger(s)}${mode==='assessment'?`<div class="tip-box">${t(pass?'learn.passed':'learn.incomplete')}<br>${t('learn.setup')}</div>`:''}<div class="modal-actions">${button('resultHome','report.home')}${button(pass?'finishLearning':'retryShift',pass?'report.finish':'report.retry','primary')}</div>`,showResults);
+ openModal(`<h2>${t('report.title')}</h2><p>${t('report.'+s.reason)} · ${Math.floor(s.time)}s</p><div class="result-hero"><span>${t('profit')}</span><strong>${money(s.revenue-s.cost)}</strong></div><div class="result-grid"><div><strong>${s.completed}</strong><small>${t('served')}</small></div><div><strong>${s.wrong}</strong><small>${t('wrong')}</small></div><div><strong>${s.missed}</strong><small>${t('missed')}</small></div><div><strong>${s.extras}</strong><small>${t('report.extras')}</small></div></div>${ledger(s)}${mode==='assessment'?`<div class="tip-box">${t(pass?'learn.passed':'learn.incomplete')}<br>${t('learn.setup')}</div>`:''}<div class="modal-actions">${button('resultHome','report.home')}${button(pass?'finishLearning':'retryShift',pass?'report.finish':'report.retry','primary')}</div>`,showResults);
  $('#resultHome').onclick=showHome;
  if(pass)$('#finishLearning').onclick=()=>{save('berry-v2-learning-complete',{profit:s.revenue-s.cost,completed:s.completed,seed:config.seed,model:config.model});showComplete()};
  else $('#retryShift').onclick=()=>{modal.close();resetGame()};
@@ -1798,7 +1947,7 @@ function showGuide(term=null,returnView=null){
  openModal(`<h2>${t('guide.title')}</h2><div class="guide-links">${terms.map(id=>`<button data-term="${id}">${t('term.'+id+'.name')}</button>`).join('')}</div>${(term?[term]:terms).map(termCard).join('')}<div class="modal-actions">${button('guideBack',returnView?'back':'close','primary')}</div>`,()=>showGuide(term,returnView));
  $$('[data-term]').forEach(b=>b.onclick=()=>showGuide(b.dataset.term,returnView));$('#guideBack').onclick=()=>returnView?returnView():modal.close();
 }
-function showRules(){pause();openModal(`<h2>${t('prompt.rules')}</h2><p>${t('model.note')}</p><p>${t('prompt.units')}</p>${['fluff','correction','negation','habit','extra','upgrade','downgrade'].map(id=>`<p>• ${t('issue.'+id)}</p>`).join('')}<p>${t('desc.look')}</p><p>${t('desc.weather')} ${t('desc.music')}</p><p>${t('simulation')}</p>`,showRules)}
+function showRules(){pause();openModal(`<h2>${t('prompt.rules')}</h2><p>${t('model.note')}</p>${Object.keys(MODELS).map(id=>`<p><b>${t('model.'+id)}</b>: ${t('model.profile.'+id)}</p>`).join('')}<p>${t('prompt.units')}</p>${['fluff','correction','negation','habit','extra','upgrade','downgrade'].map(id=>`<p>• ${t('issue.'+id)}</p>`).join('')}<p>${t('economy')}</p><p>${t('desc.look')}</p><p>${t('desc.weather')} ${t('desc.music')}</p><p>${t('simulation')}</p>`,showRules)}
 function demoName(kind){if(TOOLS[kind])return t('tool.'+kind);return t('lesson.'+({llm:0,agent:2,prompt:3,skill:4,cost:5}[kind]??0)+'.title')}
 function showTool(tool){pause();openModal(`<h2>${t('tool.'+tool)}</h2><p>${t('desc.'+tool)}</p><p>${t('fee',{amount:money(TOOLS[tool].fee)})}</p><p>${t('tool.setup')}</p><div class="modal-actions">${button('toolDemo','demo.watch','primary')}</div>`,()=>showTool(tool));$('#toolDemo').onclick=()=>startDemo(tool,()=>showTool(tool))}
 function startDemo(kind,returnTo=null,override=null){
@@ -1847,10 +1996,18 @@ function showLab(){
  openModal(`<h2>${t('lab.title')}</h2><p>${t('lab.text')}</p><p>${t('script.note')}</p><div class="table-scroll"><table class="info-table"><thead><tr><th></th><th>${t('served')}</th><th>${t('wrong')}</th><th>${t('profit')}</th></tr></thead><tbody>${runs.map(r=>`<tr><td>${t('execution.'+r.execution)}</td><td>${r.state.completed}</td><td>${r.state.wrong}</td><td>${money(r.state.revenue-r.state.cost)}</td></tr>`).join('')}</tbody></table></div><div class="modal-actions">${runs.map((r,i)=>`<button data-lab-replay="${i}" class="secondary">${t('lab.watch',{mode:t('execution.'+r.execution)})}</button>`).join('')}</div><p>${t('simulation')}</p>`,showLab);
  $$('[data-lab-replay]').forEach(b=>b.onclick=()=>{const r=runs[Number(b.dataset.labReplay)];startDemo('lab',showLab,r.config);demo.fullShift=true});
 }
+function showModelComparison(){
+ cancelDemo();pause();
+ const current=compareModels(config),challenge=compareModels(config,true),runs=[...current,...challenge];
+ const table=(rows,offset)=>`<div class="table-scroll"><table class="info-table model-comparison"><thead><tr><th>${t('model.column')}</th><th>${t('served')}</th><th>${t('wrong')}</th><th>${t('missed')}</th><th>${t('model.calls')}</th><th>${t('profit')}</th><th>${t('model.run')}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><th scope="row">${t('model.'+r.model)}</th><td>${r.state.completed}</td><td>${r.state.wrong}</td><td>${r.state.missed}</td><td>${r.state.decisions}</td><td class="${r.state.revenue<r.state.cost?'loss':''}">${money(r.state.revenue-r.state.cost)}</td><td><button data-model-replay="${i+offset}">${t('demo.watch')}</button><small>${t(r.state.blocked?'status.blocked':'report.'+r.state.reason)}</small></td></tr>`).join('')}</tbody></table></div>`;
+ openModal(`<h2>${t('model.compare')}</h2><p>${t('model.compareText')}</p><h3>${t('model.current')}</h3><p>${t('model.currentText')}</p>${table(current,0)}<h3>${t('model.challenge')}</h3><p>${t('model.challengeText',{seed:config.seed})}</p>${table(challenge,3)}<p class="tip-box">${t('model.compareLesson')}</p><p>${t('simulation')}</p>`,showModelComparison);
+ $$('[data-model-replay]').forEach(b=>b.onclick=()=>{const r=runs[Number(b.dataset.modelReplay)];startDemo('lab',showModelComparison,r.config);demo.fullShift=true});
+}
 function languageChanged(){applyLanguage();if(notify.key)$('#toast').textContent=t(notify.key);$('#languageBtn').textContent=getLocale()==='en'?'繁中':'English';$('#languageBtn').setAttribute('aria-label',getLocale()==='en'?'Switch to Traditional Chinese':'切換為英文');renderConfig();renderHUD();if(modal.open&&modalView)modalView();world.draw()}
 $('#languageBtn').onclick=()=>setLocale(getLocale()==='en'?'zh-Hant':'en');document.addEventListener('berry:language',languageChanged);
 $('#homeBtn').onclick=showHome;$('#brand').onclick=e=>{e.preventDefault();showHome()};$('#enterPlay').onclick=enterFree;$('#enterLearn').onclick=showPath;$('#learnBtn').onclick=showPath;$('#routeMap').onclick=showPath;$('#returnDemo').onclick=()=>finishDemo(false);
 $('#guideBtn').onclick=()=>showGuide();$('#homeGuide').onclick=()=>showGuide();$('#skillInfo').onclick=()=>showGuide('skill');$('#rulesBtn').onclick=showRules;$('#ledgerBtn').onclick=showLedger;$('#labBtn').onclick=showLab;$('#homeLab').onclick=showLab;
+$('#modelCompare').onclick=showModelComparison;
 $('#playBtn').onclick=()=>{if(demo||game.s.blocked)return;if(game.s.ended)resetGame();running=!running;started=true;renderConfig();renderHUD()};
 $('#stepBtn').onclick=()=>{if(running||demo||game.s.ended||game.s.blocked)return;started=true;const before=game.s.calls;for(let i=0;i<1200&&!game.s.ended&&!game.s.blocked;i++){game.advance(.05);world.update(.05,game.s,true);if(game.s.calls>before)break}renderConfig();renderHUD();world.draw()};
 $('#resetBtn').onclick=()=>started?showConfirm('reset'):resetGame();$('#finishBtn').onclick=()=>{if(started)showConfirm('end')};$('#speedBtn').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('#speedBtn').textContent=speed+'×'};

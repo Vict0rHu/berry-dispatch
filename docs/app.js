@@ -1,6 +1,6 @@
 import {t,getLocale,setLocale,applyLanguage} from './i18n.js';
-import {FRUITS,EMOJI,MODELS,PROMPTS,TOOLS,CORE_TOOLS,LESSONS,defaultConfig,basketText,promptUnits,inputFee} from './catalog.js';
-import {createGame,createDemo,money,logMessage} from './engine.js';
+import {FRUITS,EMOJI,MODELS,PROMPTS,TOOLS,CORE_TOOLS,LESSONS,GIFT_FEE,defaultConfig,basketText,promptUnits,inputFee} from './catalog.js';
+import {createGame,createDemo,compareModels,money,logMessage} from './engine.js';
 import {allKnowledgePassed,assessmentConfig,passedAssessment} from './course.js';
 import {World} from './world.js';
 const $=selector=>document.querySelector(selector),$$=selector=>[...document.querySelectorAll(selector)];
@@ -32,7 +32,9 @@ function renderRoute(){
 }
 function renderConfig(){
  const view=demo?.game.config||config,locked=running||!!demo;
- $('#modelChoices').innerHTML=Object.entries(MODELS).map(([id,spec])=>`<button class="model-card ${view.model===id?'selected':''}" data-model="${id}" aria-pressed="${view.model===id}" ${locked||view.execution==='script'?'disabled':''}><span>${id==='mini'?'▰':id==='mid'?'✦':'✺'}</span><strong>${t('model.'+id)}</strong><small>${t('model.fee',{amount:money(spec.fee)})}</small></button>`).join('');
+ $('#modelChoices').innerHTML=Object.entries(MODELS).map(([id,spec])=>`<button class="model-card ${view.model===id?'selected':''}" data-model="${id}" aria-pressed="${view.model===id}" ${locked||view.execution==='script'?'disabled':''}><span>${id==='mini'?'▰':id==='mid'?'✦':'✺'}</span><strong>${t('model.'+id)}</strong><small class="model-tag">${t('model.tag.'+id)}</small><small>${t('model.fee',{amount:money(spec.fee)})}</small></button>`).join('');
+ $('#modelProfile').textContent=t(view.execution==='script'?'script.note':'model.profile.'+view.model);
+ $('#modelCompare').disabled=!!demo||view.execution==='script';
  $$('[data-model]').forEach(button=>button.onclick=()=>{config.model=button.dataset.model;changed()});
  $('#executionSelect').value=view.execution;$('#scenarioSelect').value=view.scenario;$('#seedInput').value=view.seed;
  $('#recipeSettings').hidden=view.execution!=='script';$('#skillExplanation').hidden=view.execution!=='hybrid';
@@ -42,8 +44,18 @@ function renderConfig(){
  $('#promptCards').innerHTML=PROMPTS.map((p,i)=>`<label class="prompt-card ${i>=12?'precise':''}"><input type="checkbox" data-prompt="${p.id}" ${view.prompts.includes(p.id)?'checked':''} ${locked||view.execution==='script'?'disabled':''}><span>${t('prompt.'+p.id)}</span></label>`).join('');
  $$('[data-prompt]').forEach(input=>input.onchange=()=>{config.prompts=config.prompts.filter(id=>id!==input.dataset.prompt);if(input.checked)config.prompts.push(input.dataset.prompt);changed()});
  $('#inputEstimate').textContent=t('prompt.cost',{n:view.prompts.length,units:promptUnits(view),fee:money(inputFee(view))});
+ const has=id=>view.prompts.includes(id),risks=[];
+ if(view.execution!=='script'){
+  for(const id of ['generous','pretty','repeat'])if(has(id))risks.push('risk.'+id);
+  if(view.model!=='large'&&!has('explicit'))for(const id of ['habit','budget'])if(has(id))risks.push('risk.'+id);
+  const clarifies=(has('ask')||has('verify'))&&view.tools.ask;
+  if(!clarifies&&view.model==='mini'&&!has('explicit')&&!has('look'))risks.push('risk.fluff');
+  if(!clarifies&&view.model!=='large'&&!has('corrections'))risks.push('risk.'+(view.model==='mini'?'correction':'negation'));
+  if(has('speed')||has('minimal'))risks.push('risk.skip');
+ }
+ $('#selectionImpact').innerHTML=risks.map(key=>`<p>${t(key)}</p>`).join('');$('#selectionImpact').hidden=!risks.length;
  $$('[data-preset]').forEach(button=>button.disabled=locked||view.execution==='script');
- $('#toolList').innerHTML=Object.entries(TOOLS).map(([id,spec])=>`<div class="tool-row"><label><input type="checkbox" data-tool="${id}" ${view.tools[id]?'checked':''} ${locked?'disabled':''}><span>${t('tool.'+id)}</span></label><small>${id==='pack'?'$0.35–1.80':money(spec.fee)}</small><button data-tool-info="${id}" aria-label="${t('tool.'+id)} ?" ${demo?'disabled':''}>?</button><button data-tool-demo="${id}" ${demo?'disabled':''}>${t('demo')}</button></div>`).join('');
+ $('#toolList').innerHTML=Object.entries(TOOLS).map(([id,spec])=>`<div class="tool-row"><label><input type="checkbox" data-tool="${id}" ${view.tools[id]?'checked':''} ${locked?'disabled':''}><span>${t('tool.'+id)}</span></label><small>${id==='pack'?money(spec.fee)+'–'+money(GIFT_FEE):money(spec.fee)}</small><button data-tool-info="${id}" aria-label="${t('tool.'+id)} ?" ${demo?'disabled':''}>?</button><button data-tool-demo="${id}" ${demo?'disabled':''}>${t('demo')}</button></div>`).join('');
  $$('[data-tool]').forEach(input=>input.onchange=()=>{config.tools[input.dataset.tool]=input.checked;changed()});
  $$('[data-tool-info]').forEach(button=>button.onclick=()=>showTool(button.dataset.toolInfo));
  $$('[data-tool-demo]').forEach(button=>button.onclick=()=>showTool(button.dataset.toolDemo));
@@ -56,6 +68,7 @@ function renderConfig(){
 function renderHUD(){
  const current=activeGame();if(!current)return;const s=current.s,customer=current.active();
  for(const [id,amount]of [['profit',s.revenue-s.cost],['revenue',s.revenue],['cost',s.cost]])$('#'+id).textContent=money(amount);
+ $('.profit-stat').classList.toggle('loss',s.revenue<s.cost);
  const left=Math.max(0,Math.ceil(s.duration-s.time));$('#clock').textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
  const queued=customer||s.customers.find(c=>c.id===s.queue[0]);
  $('#orderId').textContent=queued?'#'+String(queued.id).padStart(3,'0'):'';
@@ -72,7 +85,7 @@ function renderHUD(){
  const pending=s.pending;const next=pending?.kind==='plan'?'plan':pending?.tool;
  $('#nextAction').textContent=next?t('plan.next',{tool:next==='plan'?t('plan'):t('tool.'+next)}):s.blocked?t('notice.blocked'):t('hero.sub');
  $('#lastResult').hidden=!s.lastResult||s.time-s.lastResult.time>3.5;
- if(s.lastResult){$('#lastResult').textContent=t('result.'+s.lastResult.reason)+(s.lastResult.ok?' · +'+money(s.lastResult.income):'');$('#lastResult').classList.toggle('error',!s.lastResult.ok)}
+ if(s.lastResult){$('#lastResult').textContent=t('result.'+s.lastResult.reason)+(s.lastResult.ok?' · +'+money(s.lastResult.income):' · '+t('penalty.amount',{amount:money(s.lastResult.penalty)}));$('#lastResult').classList.toggle('error',!s.lastResult.ok)}
  $('#runStatus').textContent=t(demo?'status.demo':s.blocked?'status.blocked':s.ended?'status.ended':running?'status.running':started?'status.paused':'status.ready');
  $('#playBtn').textContent=t(s.ended?'again':running?'pause':started?'resume':'play');
  $('#activityLog').innerHTML=s.logs.slice(-28).reverse().map(l=>`<div class="log-item ${l.kind}"><span>${Math.floor(l.time)}s</span><span>${esc(logMessage(l))}</span><span>${l.fee?'−'+money(l.fee):''}</span></div>`).join('');
@@ -85,12 +98,12 @@ const button=(id,key,style='secondary',disabled=false)=>`<button id="${id}" clas
 function showHome(){cancelDemo();pause();modal.close();setMode('home')}
 function enterFree(){cancelDemo();modal.close();setMode('free');renderConfig();renderHUD()}
 function showConfirm(kind){pause();openModal(`<h2>${t(kind==='reset'?'reset':'end')}</h2><p>${t('confirm.'+kind)}</p><div class="modal-actions">${button('keepPlaying','confirm.no')}${button('confirmAction','confirm.yes','primary')}</div>`,()=>showConfirm(kind));$('#keepPlaying').onclick=()=>modal.close();$('#confirmAction').onclick=()=>{modal.close();if(kind==='reset')resetGame();else game.finish()}}
-function ledger(s){return `<table class="info-table"><tbody>${['modelCost','inputCost','toolCost','materialCost'].map(key=>`<tr><td>${t(key)}</td><td>${money(s[key])}</td></tr>`).join('')}<tr><th>${t('revenue')}</th><td>${money(s.revenue)}</td></tr><tr><th>${t('profit')}</th><td>${money(s.revenue-s.cost)}</td></tr></tbody></table><p>${t('economy')}</p>`}
+function ledger(s){return `<table class="info-table"><tbody>${['modelCost','inputCost','toolCost','materialCost','penaltyCost'].map(key=>`<tr><td>${t(key)}</td><td>${money(s[key])}</td></tr>`).join('')}<tr><th>${t('revenue')}</th><td>${money(s.revenue)}</td></tr><tr><th>${t('profit')}</th><td>${money(s.revenue-s.cost)}</td></tr></tbody></table><p>${t('economy')}</p>`}
 function showLedger(){pause();openModal(`<h2>${t('ledger')}</h2>${ledger(game.s)}`,showLedger)}
 function showResults(){
  if(demo)return;
  const s=game.s,pass=mode==='assessment'&&passedAssessment(learned,s);
- openModal(`<h2>${t('report.title')}</h2><p>${t('report.'+s.reason)} · ${Math.floor(s.time)}s</p><div class="result-hero"><span>${t('profit')}</span><strong>${money(s.revenue-s.cost)}</strong></div><div class="result-grid"><div><strong>${s.completed}</strong><small>${t('served')}</small></div><div><strong>${s.wrong}</strong><small>${t('wrong')}</small></div><div><strong>${s.extras}</strong><small>${t('report.extras')}</small></div></div>${ledger(s)}${mode==='assessment'?`<div class="tip-box">${t(pass?'learn.passed':'learn.incomplete')}<br>${t('learn.setup')}</div>`:''}<div class="modal-actions">${button('resultHome','report.home')}${button(pass?'finishLearning':'retryShift',pass?'report.finish':'report.retry','primary')}</div>`,showResults);
+ openModal(`<h2>${t('report.title')}</h2><p>${t('report.'+s.reason)} · ${Math.floor(s.time)}s</p><div class="result-hero"><span>${t('profit')}</span><strong>${money(s.revenue-s.cost)}</strong></div><div class="result-grid"><div><strong>${s.completed}</strong><small>${t('served')}</small></div><div><strong>${s.wrong}</strong><small>${t('wrong')}</small></div><div><strong>${s.missed}</strong><small>${t('missed')}</small></div><div><strong>${s.extras}</strong><small>${t('report.extras')}</small></div></div>${ledger(s)}${mode==='assessment'?`<div class="tip-box">${t(pass?'learn.passed':'learn.incomplete')}<br>${t('learn.setup')}</div>`:''}<div class="modal-actions">${button('resultHome','report.home')}${button(pass?'finishLearning':'retryShift',pass?'report.finish':'report.retry','primary')}</div>`,showResults);
  $('#resultHome').onclick=showHome;
  if(pass)$('#finishLearning').onclick=()=>{save('berry-v2-learning-complete',{profit:s.revenue-s.cost,completed:s.completed,seed:config.seed,model:config.model});showComplete()};
  else $('#retryShift').onclick=()=>{modal.close();resetGame()};
@@ -101,7 +114,7 @@ function showGuide(term=null,returnView=null){
  openModal(`<h2>${t('guide.title')}</h2><div class="guide-links">${terms.map(id=>`<button data-term="${id}">${t('term.'+id+'.name')}</button>`).join('')}</div>${(term?[term]:terms).map(termCard).join('')}<div class="modal-actions">${button('guideBack',returnView?'back':'close','primary')}</div>`,()=>showGuide(term,returnView));
  $$('[data-term]').forEach(b=>b.onclick=()=>showGuide(b.dataset.term,returnView));$('#guideBack').onclick=()=>returnView?returnView():modal.close();
 }
-function showRules(){pause();openModal(`<h2>${t('prompt.rules')}</h2><p>${t('model.note')}</p><p>${t('prompt.units')}</p>${['fluff','correction','negation','habit','extra','upgrade','downgrade'].map(id=>`<p>• ${t('issue.'+id)}</p>`).join('')}<p>${t('desc.look')}</p><p>${t('desc.weather')} ${t('desc.music')}</p><p>${t('simulation')}</p>`,showRules)}
+function showRules(){pause();openModal(`<h2>${t('prompt.rules')}</h2><p>${t('model.note')}</p>${Object.keys(MODELS).map(id=>`<p><b>${t('model.'+id)}</b>: ${t('model.profile.'+id)}</p>`).join('')}<p>${t('prompt.units')}</p>${['fluff','correction','negation','habit','extra','upgrade','downgrade'].map(id=>`<p>• ${t('issue.'+id)}</p>`).join('')}<p>${t('economy')}</p><p>${t('desc.look')}</p><p>${t('desc.weather')} ${t('desc.music')}</p><p>${t('simulation')}</p>`,showRules)}
 function demoName(kind){if(TOOLS[kind])return t('tool.'+kind);return t('lesson.'+({llm:0,agent:2,prompt:3,skill:4,cost:5}[kind]??0)+'.title')}
 function showTool(tool){pause();openModal(`<h2>${t('tool.'+tool)}</h2><p>${t('desc.'+tool)}</p><p>${t('fee',{amount:money(TOOLS[tool].fee)})}</p><p>${t('tool.setup')}</p><div class="modal-actions">${button('toolDemo','demo.watch','primary')}</div>`,()=>showTool(tool));$('#toolDemo').onclick=()=>startDemo(tool,()=>showTool(tool))}
 function startDemo(kind,returnTo=null,override=null){
@@ -150,10 +163,18 @@ function showLab(){
  openModal(`<h2>${t('lab.title')}</h2><p>${t('lab.text')}</p><p>${t('script.note')}</p><div class="table-scroll"><table class="info-table"><thead><tr><th></th><th>${t('served')}</th><th>${t('wrong')}</th><th>${t('profit')}</th></tr></thead><tbody>${runs.map(r=>`<tr><td>${t('execution.'+r.execution)}</td><td>${r.state.completed}</td><td>${r.state.wrong}</td><td>${money(r.state.revenue-r.state.cost)}</td></tr>`).join('')}</tbody></table></div><div class="modal-actions">${runs.map((r,i)=>`<button data-lab-replay="${i}" class="secondary">${t('lab.watch',{mode:t('execution.'+r.execution)})}</button>`).join('')}</div><p>${t('simulation')}</p>`,showLab);
  $$('[data-lab-replay]').forEach(b=>b.onclick=()=>{const r=runs[Number(b.dataset.labReplay)];startDemo('lab',showLab,r.config);demo.fullShift=true});
 }
+function showModelComparison(){
+ cancelDemo();pause();
+ const current=compareModels(config),challenge=compareModels(config,true),runs=[...current,...challenge];
+ const table=(rows,offset)=>`<div class="table-scroll"><table class="info-table model-comparison"><thead><tr><th>${t('model.column')}</th><th>${t('served')}</th><th>${t('wrong')}</th><th>${t('missed')}</th><th>${t('model.calls')}</th><th>${t('profit')}</th><th>${t('model.run')}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><th scope="row">${t('model.'+r.model)}</th><td>${r.state.completed}</td><td>${r.state.wrong}</td><td>${r.state.missed}</td><td>${r.state.decisions}</td><td class="${r.state.revenue<r.state.cost?'loss':''}">${money(r.state.revenue-r.state.cost)}</td><td><button data-model-replay="${i+offset}">${t('demo.watch')}</button><small>${t(r.state.blocked?'status.blocked':'report.'+r.state.reason)}</small></td></tr>`).join('')}</tbody></table></div>`;
+ openModal(`<h2>${t('model.compare')}</h2><p>${t('model.compareText')}</p><h3>${t('model.current')}</h3><p>${t('model.currentText')}</p>${table(current,0)}<h3>${t('model.challenge')}</h3><p>${t('model.challengeText',{seed:config.seed})}</p>${table(challenge,3)}<p class="tip-box">${t('model.compareLesson')}</p><p>${t('simulation')}</p>`,showModelComparison);
+ $$('[data-model-replay]').forEach(b=>b.onclick=()=>{const r=runs[Number(b.dataset.modelReplay)];startDemo('lab',showModelComparison,r.config);demo.fullShift=true});
+}
 function languageChanged(){applyLanguage();if(notify.key)$('#toast').textContent=t(notify.key);$('#languageBtn').textContent=getLocale()==='en'?'繁中':'English';$('#languageBtn').setAttribute('aria-label',getLocale()==='en'?'Switch to Traditional Chinese':'切換為英文');renderConfig();renderHUD();if(modal.open&&modalView)modalView();world.draw()}
 $('#languageBtn').onclick=()=>setLocale(getLocale()==='en'?'zh-Hant':'en');document.addEventListener('berry:language',languageChanged);
 $('#homeBtn').onclick=showHome;$('#brand').onclick=e=>{e.preventDefault();showHome()};$('#enterPlay').onclick=enterFree;$('#enterLearn').onclick=showPath;$('#learnBtn').onclick=showPath;$('#routeMap').onclick=showPath;$('#returnDemo').onclick=()=>finishDemo(false);
 $('#guideBtn').onclick=()=>showGuide();$('#homeGuide').onclick=()=>showGuide();$('#skillInfo').onclick=()=>showGuide('skill');$('#rulesBtn').onclick=showRules;$('#ledgerBtn').onclick=showLedger;$('#labBtn').onclick=showLab;$('#homeLab').onclick=showLab;
+$('#modelCompare').onclick=showModelComparison;
 $('#playBtn').onclick=()=>{if(demo||game.s.blocked)return;if(game.s.ended)resetGame();running=!running;started=true;renderConfig();renderHUD()};
 $('#stepBtn').onclick=()=>{if(running||demo||game.s.ended||game.s.blocked)return;started=true;const before=game.s.calls;for(let i=0;i<1200&&!game.s.ended&&!game.s.blocked;i++){game.advance(.05);world.update(.05,game.s,true);if(game.s.calls>before)break}renderConfig();renderHUD();world.draw()};
 $('#resetBtn').onclick=()=>started?showConfirm('reset'):resetGame();$('#finishBtn').onclick=()=>{if(started)showConfirm('end')};$('#speedBtn').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('#speedBtn').textContent=speed+'×'};

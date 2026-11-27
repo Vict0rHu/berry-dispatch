@@ -1,6 +1,9 @@
 import {t} from './i18n.js';
 export const FRUITS=['strawberry','mango','banana'];
-export const FRUIT_COST={strawberry:50,mango:80,banana:30};
+export const FRUIT_COST={strawberry:200,mango:320,banana:120};
+export const GIFT_FEE=600;
+export const PENALTIES={wrong:800,missed:400};
+export const EXTRA_FRUIT=2;
 export const EMOJI={strawberry:'🍓',mango:'🥭',banana:'🍌'};
 export const MODELS={mini:{fee:40,delay:.8},mid:{fee:120,delay:1.2},large:{fee:280,delay:1.7}};
 export const PROMPTS=[
@@ -57,10 +60,10 @@ export function interpretOrder(order,config){
  if(config.execution==='script')return {items:{strawberry:0,mango:0,banana:0,[config.recipe.fruit]:Number(config.recipe.quantity)},wrap:config.recipe.wrap,issues:['recipe'],verified:false};
  const strong=config.model==='large',mid=config.model==='mid';
  if(order.cue==='fluff'&&!strong&&!mid&&!has('explicit')&&!has('look')){items={...order.draft};issues.push('fluff')}
- if((order.cue==='correction'||order.cue==='negation')&&!strong&&!has('corrections')&&!has('explicit')){items={...order.draft};issues.push(order.cue)}
+ if((order.cue==='correction'||order.cue==='negation')&&!strong&&!has('corrections')&&!(mid&&order.cue==='correction')){items={...order.draft};issues.push(order.cue)}
  if(has('habit')&&!has('explicit')&&!strong){items={...ORDERS[0].want};wrap='plain';issues.push('habit')}
  // These two choices add cost, not automatic customer rejection.
- if(has('generous')){const fruit=FRUITS.find(k=>items[k]>0)||'strawberry';items[fruit]++;issues.push('extra')}
+ if(has('generous')){const fruit=FRUITS.find(k=>items[k]>0)||'strawberry';items[fruit]+=EXTRA_FRUIT;issues.push('extra')}
  if(has('pretty')&&wrap==='plain'){wrap='gift';issues.push('upgrade')}
  if(has('budget')&&wrap==='gift'&&!has('explicit')&&!strong){wrap='plain';issues.push('downgrade')}
  return {items,wrap,issues,verified:false};
