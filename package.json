@@ -1,0 +1,14 @@
+{
+  "name": "berry-dispatch",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-standalone.mjs",
+    "test": "node tests/engine.test.mjs && node tests/i18n.test.mjs && node tests/static.test.mjs && node tests/flow.test.mjs && node tests/course.test.mjs && node tests/app.test.mjs",
+    "dev": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {harness} from './dom.mjs';
+const h=harness();h.click('#enterPlay');h.click('#stepBtn');assert(h.snapshot().state.calls>0);const before=h.snapshot().state;
+h.document.querySelectorAll('[data-tool-demo]').find(el=>el.dataset.toolDemo==='pack').click();h.click('#toolDemo');h.tick(3);
+assert.equal(h.snapshot().demo,null);assert.deepEqual(h.snapshot().state,before);
+h.click('.close-modal');h.click('#playBtn');h.tick(10);h.click('#finishBtn');h.click('#confirmAction');
+assert(h.document.querySelector('#retryShift'));assert(!h.document.querySelector('#finishLearning'));
+const html=readFileSync(new URL('../play.html',import.meta.url),'utf8');assert(!/<script[^>]+src=|<link[^>]+rel="stylesheet"|type="module"/.test(html));
+const script=html.match(/<script>([\s\S]*)<\/script>/)[1];new vm.Script(script);assert(!/^import /m.test(script));
+console.log('Passed: step controls, isolated preloaded tool demo, early reports and standalone syntax.');
